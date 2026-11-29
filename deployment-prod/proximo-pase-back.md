@@ -3656,3 +3656,17 @@ Queda abierto:
 | 98.6 | `/api/v1/employees/delegated/supplements` sin sesión: 404 en prod y 401 en staging | Es el cierre de `/delegated/` del nginx de prod; staging no lo tiene igual. Sin efecto para el cliente; anotar para igualar |
 | 98.7 | Deuda de la suite: 5 pruebas viejas y 9 de hoja informativa sin ejecutar (95.13) | Pendiente |
 | 98.8 | Guiones de QA 60, 61 y 62 con sus PDF ficticios | Commiteados el 29-nov: develop `228eba2`, staging `aee2902` (`[skip ci]`, solo `qa/`, sin despliegue) |
+
+## 99. Contrato: vista previa del precio al elegir la fila, y el nivel que casa con varias filas — EN PROD el 2026-11-29 (hotfix #311, merge `9bc26c5`; orden de Jose: «aplícalo en prod, estamos corrigiendo allí directamente»; solo `merlin`, 19:35 UTC); EN STAGING el mismo día (develop `8a7e196` y `dc3c0dd`, staging `b82812f` y `8f29f44`)
+
+Salió de la prueba de Jose en prod con Encodebiz: convenio de hostelería de Madrid subido como documento (57 páginas, tablas 2023–2025, 26 filas por año, por nivel y tipo de empresa) y un contrato de prueba de cocinero, Nivel III.
+
+| # | Qué | Estado |
+|---|---|---|
+| 99.1 | `POST /api/v1/gpt/contratos-laborales/:documentId/precio` `{entityId, agreementId, year, rowIndex}`: la misma cuenta que «Aplicar» (`precioDelCatalogo`), sin escribir. Responde `hourlyPrice`, `agreementRef`, `rowIndex`, `annualHours`, `basis`. Probado con sesión en staging (tres filas, errores, 403 a un empleado, la lectura no cambia) | HECHO |
+| 99.2 | El contrato que da solo el nivel contra una tabla por niveles: las candidatas son las filas de ese nivel («III» en cada tipo de empresa; no «III - A» ni el cocinero de catering) y el aviso dice «casa con varias filas de la tabla, una por bloque (…): elige la fila» en vez de «no casa con ninguna». 302 pruebas de `merlin`, tres nuevas | HECHO |
+| 99.3 | Comprobado en prod sin escribir: con el contrato de prueba las candidatas son las filas 3, 9 y 15, y el precio sale a 9,99, 9,73 y 9,03 | HECHO |
+| 99.4 | Panel: cableado en su `develop` (`5faccbc0`); sube con la orden de Jose en su sesión. El aviso nuevo solo sale en lecturas nuevas | PENDIENTE (panel) |
+| 99.5 | El panel enseña crudo `unofficial_source` al referenciar un convenio por un enlace no oficial: encargado al panel (su hotfix #173) | PENDIENTE (panel) |
+| 99.6 | El convenio de la prueba quedó como provincial de Madrid y el contrato lo lee como autonómico: sin efecto en la prueba; mirar qué se elige al referenciar | PENDIENTE |
+
