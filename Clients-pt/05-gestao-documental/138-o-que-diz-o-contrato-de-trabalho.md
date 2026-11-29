@@ -26,7 +26,7 @@ Isto faz-se na ficha do documento, bloco **O que diz o contrato**. Só o veem e 
 
 1. Em **Gestão documental**, carregue o PDF com o tipo **Contrato** e o âmbito **Funcionário**, como qualquer contrato (ver [Recibos de vencimento e contratos](32-recibos-de-vencimento-e-contratos.md)).
 2. Se souber por que convenção vai a pessoa, escolha-a em **Convenção coletiva (opcional)**. Se a deixar em *Sem indicar*, procura-se no catálogo ao ler o contrato.
-3. Publique. A leitura começa sozinha. Pode ficar na ficha ou continuar a trabalhar: quando terminar, vê-o em **Início** e recebe um e-mail.
+3. Publique. A leitura começa sozinha. Pode ficar na ficha ou continuar a trabalhar: quando terminar, vê-o em **Início** e recebe um e-mail. Se nesse momento estiver a ser lida uma convenção da sua empresa, o contrato espera que termine e lê-se depois, com as tabelas já disponíveis; a ficha di-lo enquanto espera.
 
 Na ficha do documento, o bloco **O que diz o contrato** passa de *Estamos a ler o contrato* para os dados lidos. Se quiser repetir a leitura (por exemplo, depois de referenciar uma convenção nova), prima **Voltar a ler**.
 

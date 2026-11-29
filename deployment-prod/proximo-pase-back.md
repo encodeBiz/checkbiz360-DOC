@@ -3382,3 +3382,246 @@ recreados; `analytics`, `merlin` y `backoffice` ya estaban al día); migraciones
 |---|---|---|
 | 85.1 | Cherry-pick de `d302db8` sobre `main`, `[skip ci]`, reconstruir solo `assistant` | PENDIENTE (OK de Jose) |
 | 85.2 | ChatGPT: las once salen retenidas en el escaneo diario hasta revisión (escriben); paquete 1.0.18 con ficha y casos | PENDIENTE |
+
+---
+
+# Pase conjunto de finales de noviembre (API + panel) — §86 a §94
+
+Apuntado el 2026-11-26, con retraso: lo que entró en `staging` entre el 21 y el 25-nov no se había
+escrito aquí el mismo día. Medido contra `origin/main` `10087ed` y `origin/staging` `0747067`: 72 commits
+(45 que `git cherry` da como no aplicados en `main`; los otros 27 son hotfixes que ya están en prod con otro sha).
+La hoja del panel es [proximo-pase-front.md](./proximo-pase-front.md); cada fila suya enlaza a una sección de aquí.
+**Nada de esto está en producción y nada se ejecuta sin el sí de Jose.** El guion y el orden, en §93; lo que no
+debe entrar o espera una decisión, en §94.
+
+## 86. Contrato de trabajo: se lee al subirlo, y la bandeja de avisos de la empresa — PENDIENTE en prod; EN STAGING desde el 2026-11-22 (develop `140e4b9`, staging `6750572`; último retoque staging `fa6c77d` del 25-nov; `merlin documents entities` reconstruidos)
+
+Al subir un documento `contract` de un empleado, `documents` pide a `merlin` que lo lea
+(`POST /api/v1/gpt/soporte/contratos-laborales/procesar`, interna, clave S2S, por `MERLIN_INTERNAL_URL` que ya está en
+el compose de prod). El resultado queda en `entities/{e}/documents/{d}/readings/employment_contract`, deja un aviso
+en la bandeja `entities/{e}/inbox/{kind}_{refId}` y manda un correo a quien lleva la empresa con el nombre del archivo.
+El panel ve lo leído y lo aplica por `GET|POST /api/v1/gpt/contratos-laborales/…` (sesión de owner o admin) y cierra
+el aviso con `PATCH /api/v1/inbox/{id}` (servicio `entities`). La burbuja lee la bandeja directamente de Firestore.
+Diseño: `DOCS/ingenieria/contratos-laborales/`.
+
+| # | Paso | Estado |
+|---|---|---|
+| 86.1 | **Reglas de Firestore antes que el código** (`--only firestore:rules --project encodebiz-services`, con copia de las de prod en esta carpeta): `readings` pasa a cerrada (lleva salario) y `entities/{e}/inbox` solo la leen owner y admin, y no la escribe nadie desde el navegador. Con las reglas de hoy cualquier miembro leería las dos | PENDIENTE |
+| 86.2 | nginx de prod (ya en el fichero de `staging`): `location ~ "^/api/v1/inbox/[A-Za-z0-9_-]{1,256}$"` hacia `entities`. Es regex con comillas: `nginx -t` del fichero nuevo en contenedor aparte antes de reiniciar | PENDIENTE |
+| 86.3 | `PANEL_URL` en `.env.production`: el enlace del correo sale de ahí y, si falta, cae en `https://saas.encodebiz.com`. Ya la usan `analytics` y `sales`: comprobar que existe y que apunta al panel de clientes | PENDIENTE |
+| 86.4 | Reconstruir `merlin documents entities` (van en la tanda entera del §93) | PENDIENTE |
+| 86.5 | Sin recorrido hacia atrás: los contratos ya subidos no se leen solos; solo con «Volver a leer» desde el panel. Los 13 de Ayudarte no se tocan sin el OK de Jose | — |
+| 86.6 | Ventana a vigilar: con la API arriba y el panel viejo, quien suba un contrato recibe el correo y el aviso, pero su panel aún no enseña «Lo que dice el contrato». El panel sube el mismo día | PENDIENTE |
+
+## 87. Convenios colectivos: privados de cada empresa, lectura del documento entero (TDR-001) — PENDIENTE en prod; EN STAGING desde el 2026-11-23 (fase 1 staging `a0b3dbb`; fases 3 y 4 `878c4bc`; bloque por fila `5afe784`; lectura entera y privados `5fd6d47`; retoques `9dab595`, `36ff5d0`; `merlin entities backoffice branches documents` reconstruidos)
+
+Colección raíz `agreements/{id}` con `tables/{year}`; cada empresa ve solo los suyos (`createdBy == entityId`).
+Panel: `GET /api/v1/agreements`, `GET /:id`, `GET /:id/tables[/:year]` y `POST /api/v1/agreements` («Referenciar
+convenio», por enlace oficial o por un documento tipo `agreement`), todo en `entities` con sesión de owner o admin.
+La lectura la hace `merlin` (`POST /api/v1/gpt/soporte/convenios/:id/leer`, interna) con el documento entero y sin
+pedir año. Backoffice: `/api/v1/backoffice/agreements` y la pantalla «Convenios» (permiso `agreements:write`, root y
+admin). `branches` recalcula la cobertura al tocar una sucursal. Sin migraciones de Postgres.
+
+| # | Paso | Estado |
+|---|---|---|
+| 87.1 | nginx de prod (ya en el fichero): `location = /api/v1/agreements` y `location /api/v1/agreements/` hacia `entities`. Mismo `nginx -t` que 86.2 | PENDIENTE |
+| 87.2 | Variables: ninguna obligatoria. Opcionales `CONVENIOS_MODELO` (por defecto `gpt-5`) y `CONVENIOS_ESFUERZO` (medio) en `merlin`; `ENTITIES_COVERAGE_AT` y `ENTITIES_COVERAGE_JOB_DISABLED` en `entities`. Los correos de cobertura van a `BACKOFFICE_SUPPORT_EMAIL` (o `SUPPORT_EMAIL`), que ya existe | — |
+| 87.3 | **Decisión de Jose:** la pasada de cobertura (03:30 de Madrid) y el repaso del día 1 calculan «convenios por sembrar» por nicho y provincia, que es el modelo de catálogo compartido que se abandonó el 24-nov. Propuesta: arrancar prod con `ENTITIES_COVERAGE_JOB_DISABLED=true` hasta que se retire o se confirme. Jose, 27-nov: «no sé qué es»; explicado, a falta de su respuesta | PENDIENTE (Jose) |
+| 87.4 | **Decisión de Jose:** sembrar el mínimo legal en prod: `node services/entities/dist/scripts/convenios.js --seed-legal --anio 2026 --smi-mensual <SMI> --boe-url <url>` (simula; `--apply` escribe `agreements/legal`). En staging se sembró con 1.221 × 14. No gasta modelo. Sin él, un contrato sin convenio se queda en 1.826,45 h y `estimated`. Jose, 27-nov: los convenios de cada empresa los sube él desde backoffice; candidatos buscados para las dos primeras: SAD en Albacete → VIII convenio marco estatal de dependencia (BOE-A-2023-13742, con modificación parcial registrada el 29-jun-2026, sin leer); limpieza en Barcelona → convenio de limpieza de edificios y locales de Cataluña (código 79002415012005, vigencia 2022-2025, sin tablas 2026 encontradas). La entrada del mínimo legal sigue siendo aparte y sigue pendiente | PENDIENTE (Jose) |
+| 87.5 | **Hueco sin cerrar, visto el 26-nov:** `agreements`, `agreement_gaps` y `ai_usage` son colecciones raíz y no están en `cerradas()` de `firestore.rules`: con las reglas de `staging`, cualquier sesión —de cualquier empresa— puede leerlas y escribirlas desde el navegador (la regla de las raíces pide sesión «y nada más»). Choca con «los convenios son privados de la empresa que los sube». El panel las usa por la API, así que cerrarlas no rompe nada (confirmado el 26-nov por la sesión del panel sobre su `develop`: no lee de Firestore `readings`, `agreements`, `agreement_gaps` ni `ai_usage`; solo `entities/{e}/inbox`, y solo para owner y admin). **HECHO en dev el 2026-11-26** (sí de Jose): commit `0ac2464`, develop `ad85490`, staging `431e2f9` (`[skip ci]`), reglas publicadas en `dev-encodebiz`. Al probar salió además que la regla de la bandeja del 22-nov no casaba nunca (`split('/')[0]` es vacío): cualquier miembro la leía y la escribía; corregida en el mismo commit. Arnés del emulador `qa/reglas`: 143 ok, 0 fallos (26 casos nuevos). En prod va en 93.3 | HECHO en dev; PENDIENTE en prod |
+| 87.6 | Reconstruir `merlin entities backoffice branches documents` | PENDIENTE |
+| 87.7 | Los convenios no se siembran ni se releen desde aquí: los sube Jose desde backoffice o cada empresa desde el panel. Cada lectura gasta modelo | — |
+
+## 88. Consumo de IA por empresa — PENDIENTE en prod; EN STAGING el 2026-11-24 (develop `9fe614c`, staging `5afe784`; `merlin` reconstruido)
+
+Toda llamada al modelo pasa por `CustomGptService.create(params, ctx)` y suma en `ai_usage/{entityId}_{AAAA-MM}`
+(`system` si no trabaja para una empresa). Solo apunta: no cobra, no avisa y no tiene pantalla. Sin migraciones, sin
+variables, sin rutas. TDR en `DOCS/ingenieria/consumo-ia/`.
+
+| # | Paso | Estado |
+|---|---|---|
+| 88.1 | Va con `shared`: todos los servicios que llaman al modelo se reconstruyen en la tanda | PENDIENTE |
+| 88.2 | Tras el pase, `logs merlin` sin `[ia] llamada al modelo sin empresa`: si sale, hay una llamada sin conectar | PENDIENTE |
+| 88.3 | Reglas de `ai_usage`: ver 87.5 | PENDIENTE |
+
+## 89. Puestos y complementos (TDR-010 de tasks-service) — PENDIENTE en prod; EN STAGING el 2026-11-24 (develop `a0eddd8`, staging `3ee9019`; 071 y 072 aplicadas en `encodebiz_staging`; `analytics assistant checkinbiz customers employees rentman reports tasks` reconstruidos)
+
+Varios puestos por persona y sucursal con uno predeterminado; catálogo de complementos por empresa
+(`/api/v1/employees/supplements`, servicio `employees`); puesto y complementos al asignar la tarea, en turnos y en
+semana tipo; el fichaje congela el puesto y la lista de complementos; el informe de tareas va por tarea y persona
+con coste. El coste no se guarda: se calcula al leer.
+
+| # | Paso | Estado |
+|---|---|---|
+| 89.1 | Migración `071_puestos_y_complementos_en_el_fichaje.sql` a mano en `encodebiz_analytics`. Añade dos columnas **generadas y guardadas** a `checklogs_raw`: Postgres reescribe la tabla con bloqueo exclusivo. **Medido en prod el 2026-11-26 13:08 UTC (solo lectura, OK de Jose): 5.251 filas, 11 MB de tabla y 13 MB con índices.** La reescritura es del orden de un segundo o menos (estimación, no medida); no hace falta ventana propia. El bloqueo exclusivo espera a las transacciones abiertas sobre la tabla: lanzarla con `SET lock_timeout = '5s'` y repetir si no entra | PENDIENTE |
+| 89.2 | Migración `072_asignaciones_espejo.sql` a mano: `CREATE TABLE task_assignments_raw` + índice. Aditiva | PENDIENTE |
+| 89.3 | nginx: nada. `/api/v1/employees/` ya está publicado entero en prod desde el 20-oct y `/supplements` va montada antes de `/:employeeId`; `/employees/delegated/supplements` queda detrás del 404 de `/delegated/` | — |
+| 89.4 | Reconstruir `analytics assistant checkinbiz customers employees rentman reports tasks` | PENDIENTE |
+| 89.5 | `task_assignments_raw` nace vacía y se llena al espejar cada tarea que se toque. Las tareas anteriores no tienen fila: decidir si hace falta un recorrido (`backfill-tasks`) para el informe por persona de fechas pasadas | PENDIENTE (medir) |
+| 89.6 | QA §10 del TDR con SaludStart y Cuidama en staging: **sin hacer** | PENDIENTE |
+| 89.7 | Campaña in-app de complementos (`ctaUrl` `/entity?tab=supplements`): la crea y la enciende Jose desde backoffice cuando el panel esté en prod | PENDIENTE (Jose) |
+
+## 90. La moneda es de la empresa (ADR-0003) — PENDIENTE en prod; EN STAGING el 2026-11-24 (develop `5e74fd3`, staging `177b7db`; `entities customers reports assistant merlin` reconstruidos; recorrido hecho en dev: 496 empresas con `EUR`)
+
+`entities.currency` (ISO), `formatMoney` en `shared`, el contrato de cliente toma la moneda de la empresa, y los
+informes dejan de llevar «€» fijo en cabeceras. Los precios de la plataforma (billing, almacenamiento, quiosco)
+siguen en euros. Sin migraciones ni rutas nuevas.
+
+| # | Paso | Estado |
+|---|---|---|
+| 90.1 | Reconstruir `entities customers reports assistant merlin` | PENDIENTE |
+| 90.2 | `node services/entities/dist/scripts/backfill-entity-currency.js` en el contenedor `entities` de prod: primero simulado, enseñar la lista, y `--apply` con el OK de Jose. Todas las de prod son españolas: `EUR` | PENDIENTE (OK de Jose) |
+| 90.3 | Sin comprobar: si el alta de empresa de las Cloud Functions (`createEntity`, otro repo) escribe `currency`. Si no, las altas nuevas nacen sin moneda y el código cae en `EUR`; mirarlo antes del pase | PENDIENTE |
+
+## 91. El contrato en la ficha del empleado (TDR-002) y el contrato que espera al convenio (TDR-003) — PENDIENTE en prod; EN STAGING el 2026-11-25 (TDR-002: develop `497a0c7`, staging `0a652ff`; TDR-003: develop `5728281`, staging `0747067`; solo `merlin`)
+
+`GET /api/v1/gpt/contratos-laborales/empleado/:employeeId?entityId=` da el contrato de la persona en una consulta;
+`POST /:documentId/aplicar` acepta `newJobName` y crea el puesto si no existe. Si la empresa tiene un convenio
+leyéndose (menos de 10 min), el contrato queda en `waiting` (`agreements/{id}/waiting/{entityId}_{documentId}`) y se
+lee cuando la tabla está; si el convenio falla, se lee igual. Sin migraciones, sin variables, sin nginx.
+
+| # | Paso | Estado |
+|---|---|---|
+| 91.1 | Reconstruir `merlin` (va con §86 y §87) | PENDIENTE |
+| 91.2 | Prueba en navegador contra staging, con contratos ficticios: los tres estados de la línea, subir desde la ficha, crear el puesto al aplicar, y convenio y contrato seguidos. **Sin hacer** (la hace Jose) | PENDIENTE (Jose) |
+
+## 92. Cartera: clientes por fecha de alta, cambiar el PDF de un contrato y gastos con fecha futura — PENDIENTE en prod; EN STAGING el 2026-11-22 (commits `76deda3`, `e6a29b0`, `01bf187`; `customers` reconstruido)
+
+El listado de clientes acepta el orden por fecha de alta, el más nuevo primero; al editar un contrato se puede
+cambiar o quitar su PDF; los gastos aprobados con fecha futura cuentan en el coste del contrato. Solo `customers`,
+sin migraciones ni rutas nuevas.
+
+| # | Paso | Estado |
+|---|---|---|
+| 92.1 | Reconstruir `customers` | PENDIENTE |
+
+## 93. Guion del pase conjunto — PENDIENTE (sin fecha; espera el sí de Jose)
+
+`shared` cambia (37 ficheros), así que se construyen todas las imágenes, como el 11-nov. También viajan en el
+merge, sin pasos propios: §85 (conector fase E, `assistant`), el código de la foto a BigQuery de `salud` (§74,
+apagada: sin `SALUD_FOTO_BUCKET` y sin tocar el compose de prod no hace nada) y el freno de correo (§70).
+`docker-compose.yml` no cambia entre `main` y `staging`. No hay servicios nuevos, ni índices de Firestore nuevos
+(las consultas nuevas son solo igualdades, sin orden; aun así, mirar los logs por `FAILED_PRECONDITION` tras la primera lectura), ni funciones de Firebase en este repo.
+
+| # | Paso | Estado |
+|---|---|---|
+| 93.1 | Cerrar lo que falta antes de fijar fecha: 87.5 (reglas), 89.6 (QA), 91.2 (prueba de Jose), 90.3 y las decisiones 87.3 y 87.4 | PENDIENTE |
+| 93.2 | Línea base de `email_outbox` y `alert_sent`, como el 11-nov | PENDIENTE |
+| 93.3 | Reglas de Firestore en `encodebiz-services` (86.1 y, si entra, 87.5), con copia de las anteriores en esta carpeta | PENDIENTE |
+| 93.4 | Migraciones 071 y 072, una a una, mirando el resultado (89.1, 89.2) | PENDIENTE |
+| 93.5 | Merge `staging → main` por PR, `[skip ci]`. Hay hotfixes cruzados (#297 a #308): `git cherry` y `apply --reverse --check` antes de resolver nada | PENDIENTE |
+| 93.6 | En prod: `.env.production` (86.3, 87.3), `pull`, `build` de todo sin cortar, `up -d`, `nginx -t` del fichero nuevo en contenedor aparte, `restart nginx` | PENDIENTE |
+| 93.7 | Sondas por el borde, comparadas con staging: 401 sin sesión en `/api/v1/employees/supplements`, `/api/v1/agreements`, `/api/v1/gpt/contratos-laborales/x` y `PATCH /api/v1/inbox/x`; `/health` de todos los servicios | PENDIENTE |
+| 93.8 | Scripts: 90.2 (moneda, simulado y luego `--apply`) y 87.4 (mínimo legal), cada uno con su OK | PENDIENTE |
+| 93.9 | Aviso «API arriba» a la sesión del panel: cuatro variables en Vercel (`NEXT_BACKEND_URI_CHECKINBIZ_SUPPLEMENTS_HANDLER` → `/api/v1/employees/supplements`, `NEXT_BACKEND_URI_CONTRATOS_LABORALES` → `/api/v1/gpt/contratos-laborales`, `NEXT_BACKEND_URI_INBOX` → `/api/v1/inbox`, `NEXT_BACKEND_URI_AGREEMENTS` → `/api/v1/agreements`) y release del panel | PENDIENTE |
+| 93.10 | Cola de correo y `alert_sent` contra la línea base; `logs merlin` (88.2) | PENDIENTE |
+
+**Por qué la API va primero.** El panel viejo aguanta la API nueva: no hay rutas quitadas y la API acepta lo que
+manda hoy. Al revés no: con el panel nuevo y la API vieja, los puestos adicionales de una persona se guardan sin
+error y **se pierden** (la API vieja no conoce `jobs`), el catálogo de complementos, los convenios y «Lo que dice el
+contrato» dan 404, y la burbuja de avisos sale vacía. La app publicada (1.12.1+73) no se ha cotejado con este
+pase: comprobar antes que las rutas que llama siguen igual, como el 11-nov.
+
+## 94. Lo que no entra todavía o espera a Jose
+
+| # | Qué | Por qué |
+|---|---|---|
+| 94.1 | Cobertura y «convenios por sembrar» (87.3) | Es del catálogo compartido, abandonado el 24-nov; apagada hasta decidir |
+| 94.2 | Reglas de `agreements`, `agreement_gaps` y `ai_usage` (87.5) | Hoy abiertas a cualquier sesión; cerrar antes del pase |
+| 94.3 | Mínimo legal en prod (87.4) y siembra de convenios | Los sube Jose; las lecturas gastan modelo |
+| 94.4 | Releer contratos ya subidos en prod (86.5) | Solo con su OK, y nunca contratos reales para probar |
+| 94.5 | QA §10 de TDR-010 (89.6) y la prueba en navegador de TDR-002 y TDR-003 (91.2) | Sin hacer; las cifras del convenio contra el boletín tampoco están cotejadas |
+| 94.6 | Cobro, tope y pantalla del consumo de IA | No hay diseño; en este pase solo se apunta el dato |
+| 94.7 | Foto diaria a BigQuery (§74) | Aparcada: «todo se queda en Postgres por el momento» |
+| 94.8 | `EMAIL_SEND_ONLY_TO` (§70) | Nunca en `.env.production` |
+| 94.9 | Conector fase E en ChatGPT (85.2) | Las once herramientas que escriben salen retenidas hasta revisión; paquete 1.0.18 |
+| 94.10 | Un apartado de RRHH que agrupe convenios, contratos y complementos | Reflexión abierta de Jose el 25-nov; nada decidido |
+
+## 95. QA del 2026-11-26 en staging (TDR-010 §10, TDR-002 y TDR-003) — pasado contra `0747067` (y el spec 60 repetido contra `1100038`), con una empresa de prueba de la suite y contratos ficticios
+
+Specs nuevos, sin commitear: `qa/tests/con-datos/60-puestos-y-complementos.spec.ts` y `61-contrato-laboral-y-espera.spec.ts`
+(con cuatro PDF ficticios en `fixtures/`). Gasto de modelo: 3 lecturas de contrato y 1 de convenio (11.634 tokens de
+entrada, 6.303 de salida).
+
+| Caso | Resultado |
+|---|---|
+| A1 dos puestos y elección en la asignación | PASA por API; el chip, solo en pantalla |
+| A2 catálogo con los tres tipos y tarea con los tres | PASA |
+| A3 fichaje por tareas congela puesto y complementos (`assignment`) | PASA |
+| A4 turno cargado con puesto y complemento (`shift`) | FALLABA (95.1); **PASA** tras el arreglo, repetido el 26-nov contra `1100038` |
+| A5 fichaje sin nada elegido (`default`) | PASA |
+| A6 informe de tareas: filas, cuadre y cabeceras sin símbolo | PASA; **el gestor no recibe informe** (95.3) |
+| A7 coste de personal del contrato y complementos aparte | PASA |
+| A8 cambiar el precio no cambia lo pasado | PASA, con un borde (95.4) |
+| A9 Rentman, dos plazas de la misma persona | NO CUBIERTO: sin empresa enlazada al sandbox y `services/rentman` no tiene pruebas |
+| B1 a B5 contrato en la ficha, aplicar con `newJobName`, puertas y cerrar el aviso | PASAN |
+| B6 el contrato espera al convenio y se lee solo al terminar | PASA |
+| B7 «Volver a leer» no espera | PASA; la caducidad de 10 min, solo por unitaria |
+| B8 reglas de Firestore | FALLABA (bandeja, `agreements`, `ai_usage`); corregido en 87.5. No se ha vuelto a sondear en dev tras publicar |
+
+| # | Hallazgo | Estado |
+|---|---|---|
+| 95.1 | **Un turno cargado con puesto y complemento no se congela al fichar**: el fichaje guarda el predeterminado, `job_source = default` y sin complementos. `shiftForSchedule` (`packages/shared/src/calendar/Calendar.ts`) solo copia `start/end/taskId/title`. Afecta a «Por turnos» y, por el mismo camino, al cuadrante; la semana tipo sí funciona. El coste sale mal en silencio **Arreglado el 2026-11-26** (orden de Jose: «arréglalo»): commit `a817121`, develop `7cae3e6`, staging `1100038` (`[skip ci]`); `shiftForSchedule` copia puesto y complementos y la disponibilidad de otra persona sigue sin llevarlos (`shiftForAvailability`). 300 pruebas de `shared` en verde. Dev en `1100038` con `checkinbiz` reconstruido (permiso de Jose). **Caso A4 repetido con el spec 60 y PASA**: el fichaje del turno cargado da `employee_price = 40`, `job_source = shift` y 1 complemento, en la respuesta y en `checklogs_raw` | HECHO en staging; PENDIENTE en prod |
+| 95.2 | El turno guarda la copia del puesto y del complemento que manda el cliente, sin validarla: con ids (`jobId`, `supplementIds`, como dice el TDR §4) se ignoran en silencio, y un puesto inventado a 999 se guarda. El precio lo pone el navegador **Decisión de Jose (27-nov): «si es riesgo puro hay que validarlo».** Lo es: `PUT /calendar/days` lo puede usar un supervisor de sucursal, que no puede ver ni fijar dinero; y su copia del complemento llega sin `value` y se descarta en silencio. En curso: el servidor resuelve puesto y complementos por id contra la responsabilidad y el catálogo (rama `fix/turno-puesto-validado`) **HECHO en staging el 27-nov** (`fix/turno-puesto-validado` `004df51`; develop `7158302`, staging `48aed25`; `checkinbiz tasks` reconstruidos en dev): `PUT /calendar/days` y la semana tipo de la persona resuelven puesto y complementos contra la ficha y el catálogo (se aceptan copias o ids; precio y valor del cuerpo se ignoran); errores 400 `calendar/invalid_job` e `invalid_supplements` con nombres en `details`; la semana tipo de sucursal y de empresa rechaza puesto o complementos (`calendar/extras_only_for_employee`). 327 pruebas de `shared`; spec 60 entero contra staging `ed756a9`: 21 de 21, ningún veredicto en FALLA (el último retoque, los nombres en `details`, solo con unitarias). Efecto a saber: «Copiar semana» y cada guardado de la semana tipo se vuelven a resolver; un complemento de baja o un puesto retirado dan 400 hasta quitarlos. Cerrado después (Jose: «sí, ciérralo»): `GET /calendar/days` y el calendario efectivo (`GET /calendar`) devuelven los turnos sin `job.price` ni `supplements[].value` a quien no es propietario ni administrador (`2255067`, staging `8e5eb9c`; solo unitarias, 329 de `shared`) | HECHO en staging; PENDIENTE en prod |
+| 95.3 | El gestor recibe 403 en `POST /api/reports/tasks`; el guion esperaba el mismo informe sin columnas de dinero. No hay fuga de importes **Decisión de Jose (27-nov): el informe de tareas solo lo descargan propietario y administrador; lo demás, 403.** El comportamiento de hoy es el correcto; se corrige el guion del TDR y el spec 60 | CERRADO |
+| 95.4 | Quien va por reloj con el puesto predeterminado se valora desde `dim_responsibilities`, que se pone al día cada hora: una persona recién dada de alta puede salir sin puesto ni coste hasta entonces. Y una tarea fechada antes del primer precio conocido de la persona sí cambia al cambiar el precio | PENDIENTE (valorar) |
+| 95.5 | Repetir el nombre de un complemento devuelve 409 con el `id`; el TDR decía «devuelve el existente». Un convenio leído bien sigue en `status: pending` | Por confirmar si es lo esperado |
+| 95.6 | Solo en pantalla, para Jose: el selector de puesto en el chip, el modal de complementos, el editor de turnos, la línea del contrato en la ficha y sus estados, «Crear el puesto» preseleccionado, y el correo de contrato procesado | PENDIENTE (Jose) |
+| 95.7 | Restos en dev de la empresa de prueba `40fDDklCkOS0u9DPKY0M`: subcolecciones huérfanas, filas del espejo y ficheros, lo mismo que deja la limpieza de la suite | — |
+
+## 96. La incidencia de la tarea, visible en listado, detalle y calendario — API EN PROD el 2026-11-27 (hotfix #309, merge `bdb1ff3`; solo `tasks`; panel #170, merge `7a425269`); EN STAGING el 2026-11-27 (hotfix `e489c29` desde `main`; develop `0234c2f`, staging `985da1a`; `tasks` reconstruido en dev)
+
+Jose, 27-nov: marcar con un icono las tareas con incidencia abierta, resuelta o canceladas por ella. Listado y detalle
+son solo panel (la tarea ya trae `incident`). El calendario se sirve de Postgres y no la traía: cada tarea de
+`GET /api/v1/tasks/calendar` y `/calendar/cell` gana `incidentStatus` (`open`, `resolved` o `null`), leído de
+`tasks_raw.incident_status` (migración 064, ya en prod). Sin migración, variables ni nginx. La resolución no está en
+el espejo: en el calendario, cancelada + `resolved` = cancelada por la incidencia. Panel:
+`hotfix/tarea-marca-de-incidencia` (`4117d1ab`), también en su `develop`.
+
+| # | Paso | Estado |
+|---|---|---|
+| 96.1 | Probado en staging leyendo una semana de una empresa de prueba: 47 tareas, las 47 con el campo, `null` sin incidencia y `resolved` en una cancelada | HECHO 27-nov |
+| 96.2 | PR del hotfix a `main` (`[skip ci]`), fusionar y reconstruir solo `tasks` en prod | **HECHO 27-nov, 10:26 UTC** (orden de Jose: «si no es peligroso llévatelo ya a prod»): PR #309, merge `bdb1ff3`; antes, comprobado que prod estaba en `10087ed` sin cambios y que `incident_status` existe (1 abierta, 2 resueltas, 331 tareas); `tasks` reconstruido y sano; nginx **recargado** (`nginx -s reload`), no reiniciado; 0 respuestas 5xx en nginx en los 15 min; el calendario de una empresa trae el campo en las 10 tareas de la semana leída |
+| 96.3 | Panel: PR de su hotfix a `main` y Vercel, después de la API | HECHO 27-nov, 10:32 UTC: PR #170 del panel fusionado por Jose (merge `7a425269`), Vercel Production en `success`. Con dos correcciones de Jose al verlo: en el listado la incidencia es una pastilla encima del título con el icono dentro, y en el calendario la ficha con incidencia abierta va roja entera. Nadie lo ha comprobado todavía en el panel de producción |
+| 96.4 | Jose lo ve en pantalla en el panel local contra staging | PENDIENTE (Jose) |
+| 95.8 | **Contrato cuya categoría no casa con la tabla del convenio** (visto por Jose el 27-nov en staging con el VIII convenio de dependencia: «Grupo C» frente a filas por nombre; precio 7,95 con la jornada máxima legal y «La fila elegida no existe en la tabla» al confirmar). Arreglado en `merlin` (`b78b99e`; develop `a9ed0ab`, staging `c359df5`; `merlin` reconstruido en dev): la fila se prueba por el oficio; con cifra en el contrato la fila solo pone la jornada (1.735 h del bloque de ayuda a domicilio → 8,37); sin poder saber el bloque, máximo legal y el texto lo dice; «Aplicar» sin fila aplica el precio propuesto. 19 pruebas nuevas, 294 de `merlin` en verde. Campos nuevos `hourlyPrice.hoursSource`, `hoursRowIndex`, `hoursSection`: el panel tiene que leer `hoursSource` para su línea fija. Sin probar contra staging: hace falta «Volver a leer» el contrato (lo lanza Jose) | HECHO en staging; falta la prueba de Jose y el panel |
+| 95.9 | Lectura del VIII convenio de dependencia subido por Jose en staging (27-nov, por enlace al BOE): tablas 2019–2025, 44 filas por año en tres bloques; la de 2025 coincide al céntimo con la revisada a mano el 23-nov; jornada por bloque 2023–2025. Sin cotejar los años anteriores con el boletín. 67 mil tokens de entrada y 32 mil de salida | — |
+| 95.10 | **Al aplicar el contrato, llevar también el precio al catálogo de puestos** (Jose, 27-nov: «debe dar la posibilidad de actualizarlo también, deshabilitado por defecto»). `aplicar` acepta `updateCatalogPrice: true`: el puesto del catálogo pasa al precio aplicado (uno nuevo nace con él); no cambia la ficha de quien ya lo tiene; 400 `precio_de_catalogo_ambiguo` si las sucursales quedan a precios distintos. `10f6d20`, develop `7977f05`, staging `ecf5ad8`, `merlin` reconstruido en dev. Solo unitarias (305 de `merlin`). Falta la casilla en el panel y la prueba de Jose | HECHO en staging (API); falta el panel |
+| 95.11 | Pruebas de Jose en pantalla, 27-nov, en staging: contrato aplicado sin fila (8,37), línea del contrato en la ficha, subida desde la ficha, «esperando al convenio», correo y burbuja; selector de puesto en la tarea y catálogo de complementos: **OK**. Tarea con puesto y complemento fichada: el fichaje congela puesto, precio y complemento (comprobado en el espejo); falta verla en el informe. Turno cargado con puesto, supervisor sin importes, plantilla aplicada a sucursal, moneda e incidencia en prod: sin probar por Jose | EN CURSO |
+
+| 95.12 | **QA del 27-nov contra staging `ecf5ad8`** (spec nuevo `qa/tests/con-datos/62-turnos-sin-importes-y-reglas.spec.ts`, sin commitear; sin llamadas a modelos): 24 veredictos en PASA, 0 en FALLA. Importes: propietaria y admin reciben precio y valor; supervisora, gestora y el propio trabajador reciben los turnos con los nombres y sin `price` ni `value`, en `GET /calendar/days` (persona y sucursal) y en el calendario efectivo; la supervisora vuelve a guardar lo que recibió y el servidor repone precio y valor. Errores con `jobName` y `unknownNames`; `extras_only_for_employee` en la semana tipo de sucursal. Reglas publicadas en dev, sondeadas por REST: bandeja solo para propietaria y admin (el resto, 403); `agreements`, `agreement_gaps` y `ai_usage` cerradas a toda sesión (30 de 30 en 403); `readings` cerrada; escritura en bandeja y convenios, 403; un trabajador sigue leyendo su empresa y su sucursal. Sin cubrir: persona en «Semana tipo» en el calendario efectivo, documentos reales en las reglas (ids inventados). Observación menor: pedido solo por id, un complemento de baja sale en `unknownNames` con su id (el panel manda la copia con nombre) | HECHO |
+
+| 95.13 | **Pasada completa del 29-nov** (orden de Jose: «haz tú de nuevo una pasada completa de QA y si todo va bien valida la subida»). Dev reconstruido ENTERO desde `ecf5ad8`. Copia limpia del commit: tipos de los 21 paquetes sin errores; unitarias 1.613 pasan, 0 fallan, 6 saltadas. Arnés de reglas en el emulador: 143 ok. Suite de Playwright contra staging: 601 pruebas; 581 pasan, 5 fallan, 15 no se ejecutaron en la primera vuelta (9 de la hoja informativa, por ir en serie tras un fallo, y las 6 de facturación, que pasadas aparte dan 6 de 6). Los tres guiones nuevos (60, 61, 62): 42 pruebas, 63 veredictos en PASA, ninguno en FALLA. **Los 5 fallos no son de este pase**: `CLI-18-01/02` y `HOJ-02-01`/`HOJ-05-04` son la regla del canal (el propietario por un canal que no es el panel solo ve documentos de `worker`; en prod desde el 11-nov): la suite se presenta como `encodebiz-qa/1.0` y cuenta como app; comprobado con el mismo listado: 0 documentos de cliente con ese agente y 12 con uno de navegador. `CHK-08-49` es la regla de sospecha por turno (`2d72cd8`, 8-nov, en prod el 11-nov). Ni el canal ni la sospecha ni la hoja informativa cambian entre `main` y `staging`. Deuda: poner esas pruebas al día y que la suite pueda presentarse como panel; las 9 de la hoja informativa quedaron sin ejecutar | HECHO |
+
+## 97. Guion del pase, puesto al día el 2026-11-27 (sustituye al orden del §93; las filas de §86 a §92 siguen valiendo)
+
+`staging` ha cambiado desde que se escribió el §93: hoy lleva además la validación del turno (95.2), los turnos sin
+importes para quien no ve dinero, los tres arreglos del contrato sin fila (95.8), la casilla del precio al catálogo
+(95.10), las reglas cerradas (87.5) y el arreglo del turno cargado (95.1). El hotfix de la incidencia (§96) ya está en
+`main` y en `staging`. **Lo que sube es `origin/staging` tal como esté el día del pase** (el 27-nov, `ecf5ad8`).
+
+Ensayado el 27-nov, sin tocar nada:
+
+- **Merge `staging → main`: 19 ficheros en conflicto** (`assistant` 8, `backoffice` y `backoffice-web` 4, `tasks` 2,
+  `shared` 2, `entities`, `merlin`, `nginx/nginx.conf`). Como el 11-nov, salen de hotfixes que están en las dos ramas
+  con distinto sha. Comparado el estado de hoy: de lo que `main` ha añadido desde el 11-nov (170 ficheros), `staging`
+  solo «pierde» 56 líneas, 50 de ellas en `services/assistant/src/interfaces/mcp/tools/cartera.ts` (el formato en euros
+  fijo, que la moneda de la empresa sustituyó) y 6 líneas sueltas de imports que `staging` reescribió. **Se resuelve
+  dejando el árbol de `staging`**, como el 11-nov; ese día, repasar `cartera.ts` antes de firmar.
+- **App publicada 1.12.1+73** (`4a0a7fa`, leída el código): de los turnos solo lee `start`, `end`, `taskId` y `title`;
+  ignora `job` y `supplements`, así que no le afecta ni que lleguen ni que lleguen sin importes. Del fichaje lee
+  `employeeResponsibility.job` como texto y `price` como entero. No reenvía los turnos al fichar. Compatible.
+- Migración 071: medida la tabla (89.1), sin ventana propia.
+
+| # | Paso | Estado |
+|---|---|---|
+| 97.1 | Línea base de `email_outbox` y `alert_sent` | PENDIENTE |
+| 97.2 | Copia de las reglas de prod a esta carpeta y `firebase deploy --only firestore:rules --project encodebiz-services` (inbox, readings, agreements, agreement_gaps, ai_usage) | PENDIENTE |
+| 97.3 | Migraciones 071 (con `SET lock_timeout = '5s'`) y 072, una a una | PENDIENTE |
+| 97.4 | PR `staging → main` con el árbol de `staging`, `[skip ci]`; tipos y pruebas antes de fusionar | PENDIENTE |
+| 97.5 | Prod: `.env.production` (`PANEL_URL` comprobada; `ENTITIES_COVERAGE_JOB_DISABLED=true`), `git pull` con la clave `github_deploy`, `build` de todo sin cortar, `up -d`, `nginx -t` del fichero nuevo en contenedor aparte (trae `inbox` y `agreements`) y `restart nginx` | PENDIENTE |
+| 97.6 | Sondas por el borde comparadas con staging y `/health` de todos los servicios | PENDIENTE |
+| 97.7 | Recorrido de moneda simulado y, con OK, `--apply`; mínimo legal si Jose lo decide | PENDIENTE |
+| 97.8 | «API arriba» a la sesión del panel: 4 variables de Vercel y su release (`develop → main`, 5 conflictos a favor de `develop`) | PENDIENTE |
+| 97.9 | Cola de correo y `alert_sent` contra la línea base; `logs merlin` sin llamadas sin empresa | PENDIENTE |
+

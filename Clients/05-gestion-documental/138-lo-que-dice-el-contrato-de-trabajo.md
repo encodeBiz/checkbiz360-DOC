@@ -26,7 +26,7 @@ Esto se hace en la ficha del documento, bloque **Lo que dice el contrato**. Solo
 
 1. En **Gestión Documental**, suba el PDF con tipo **Contrato** y ámbito **Empleado**, como cualquier contrato (ver [Nóminas y contratos](32-nominas-y-contratos.md)).
 2. Si sabe por qué convenio va la persona, elíjalo en **Convenio colectivo (opcional)**. Si lo deja en *Sin indicar*, se busca en el catálogo al leer el contrato.
-3. Publique. La lectura empieza sola. Puede quedarse en la ficha o seguir trabajando: cuando termine, lo verá en **Inicio** y le llegará un correo.
+3. Publique. La lectura empieza sola. Puede quedarse en la ficha o seguir trabajando: cuando termine, lo verá en **Inicio** y le llegará un correo. Si en ese momento se está leyendo un convenio de su empresa, el contrato espera a que termine y se lee después, con las tablas ya disponibles; la ficha lo dice mientras espera.
 
 En la ficha del documento, el bloque **Lo que dice el contrato** pasa de *Estamos leyendo el contrato* a los datos leídos. Si quiere repetir la lectura (por ejemplo, tras referenciar un convenio nuevo), pulse **Volver a leer**.
 

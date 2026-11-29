@@ -26,7 +26,7 @@ This is done in the document's record, **What the contract says** block. Only th
 
 1. In **Document Management**, upload the PDF with the **Contract** type and **Employee** scope, like any contract (see [Payslips and contracts](32-payslips-and-contracts.md)).
 2. If you know which agreement the person is under, choose it in **Collective agreement (optional)**. If you leave it as *Not specified*, it is looked up in the catalogue when the contract is read.
-3. Publish. The reading starts on its own. You can stay on the record or carry on working: when it finishes, you will see it on **Home** and you will receive an email.
+3. Publish. The reading starts on its own. You can stay on the record or carry on working: when it finishes, you will see it on **Home** and you will receive an email. If a collective agreement of your company is being read at that moment, the contract waits for it to finish and is read afterwards, with the tables available; the record says so while it waits.
 
 In the document's record, the **What the contract says** block goes from *We are reading the contract* to the data read. If you want to repeat the reading (for example, after referencing a new agreement), press **Read again**.
 

@@ -52,6 +52,11 @@ El 25-nov Jose aprobó llevar el contrato a la **ficha del empleado**: una líne
 contrato», «leído sin aplicar»), la subida desde la propia ficha y crear el puesto leído al
 aplicar: [TDR-002](tdr/TDR-002-contrato-desde-el-empleado.md). Hecho el 25-nov: API en staging, panel en develop del front, manual es/en/pt; falta probarlo en el navegador.
 
+El mismo día, al probar convenio y contrato seguidos: el contrato terminaba antes que el convenio
+y salía sin tabla. Desde entonces **el contrato espera al convenio** y se lee cuando la tabla está,
+en una sola llamada: [TDR-003](tdr/TDR-003-contrato-espera-al-convenio.md). Hecho el 25-nov; falta
+probarlo en el navegador.
+
 ## Reglas que no se negocian
 
 - Al modelo solo le llegan los datos tapados; al cliente no se le habla de IA.
@@ -69,6 +74,7 @@ aplicar: [TDR-002](tdr/TDR-002-contrato-desde-el-empleado.md). Hecho el 25-nov: 
 
 - Catálogo de convenios (TDR-001) y retirada de la búsqueda web. Hecho en staging; falta el pase.
 - El contrato desde la ficha del empleado (TDR-002): hecho el 25-nov; falta probarlo en el navegador contra staging.
+- El contrato espera al convenio (TDR-003): hecho el 25-nov; falta probarlo en el navegador (convenio y contrato seguidos).
 - En el contrato real probado el 23-nov no se leyeron bien las fechas ni el CNO; en los 13 de
   Contrat@ de Ayudarte sí. Hay que mirar por qué (el PDF tenía 45 mil caracteres con cláusulas).
 - Nginx de producción (location con comillas: probar en un contenedor aparte), `PANEL_URL`
