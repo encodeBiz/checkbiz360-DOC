@@ -3669,5 +3669,15 @@ Salió de la prueba de Jose en prod con Encodebiz: convenio de hostelería de Ma
 | 99.4 | Panel con la vista previa del precio | EN PROD el 29-nov (panel #174, main `7d880419`, orden de Jose en su sesión). Relectura del contrato de prueba en prod a las 19:36 UTC: el aviso nuevo sale. Sin comprobar aún con sesión que el precio cambie al elegir fila |
 | 99.5 | El panel enseñaba crudo `unofficial_source` al referenciar un convenio por un enlace no oficial | EN PROD el 29-nov (panel #173, main `e50bc264`) |
 | 99.6 | El convenio de la prueba quedó como provincial de Madrid y el contrato lo lee como autonómico: sin efecto en la prueba; mirar qué se elige al referenciar | PENDIENTE |
-| 99.7 | `agreementMatch.rowCandidates`: la propuesta lleva las filas candidatas cuando hay que elegir entre varias | EN STAGING el 29-nov (develop `40e7657`, staging `b773736`, `merlin` en dev); NO en prod; el panel aún no lo usa |
+| 99.7 | `agreementMatch.rowCandidates`: la propuesta lleva las filas candidatas cuando hay que elegir entre varias | EN PROD el 29-nov con el hotfix #312 (§100); el panel aún no lo usa |
 | 99.8 | Texto del panel: «Sin fila de la tabla: el salario es el que dice el contrato» sale también cuando el contrato no trae salario | Pasado a la sesión del panel |
+
+## 100. Conector: `cambiar_asignacion`, el puesto y los complementos de quien ya está en una tarea — EN PROD el 2026-11-29 (hotfix #312, merge `e32df14`; orden de Jose: «eso se tiene que subir hoy»; `assistant` y `merlin`, 20:01 UTC); EN STAGING el mismo día (develop `4ce5121`, staging `d8bbf46`)
+
+| # | Qué | Estado |
+|---|---|---|
+| 100.1 | `crear_tarea`, `reasignar_tarea` (quien entra) y `cargar_turnos` ya admitían puesto y complementos por nombre (TDR-010 fase 4): en prod desde el pase de esta noche (§98). Comprobado en el contenedor de prod | HECHO |
+| 100.2 | Herramienta nueva `cambiar_asignacion` (`tareaId`, `personaId`, `puesto` o `puestoPredeterminado`, `complementos`): `PATCH /tasks/delegated/:id/assignments/:employeeId`. Vista previa y confirmación; complemento fuera del catálogo, persona no asignada y petición vacía se rechazan. Una línea nueva en las instrucciones del conector. 251 pruebas de `assistant` | HECHO |
+| 100.3 | Sin probar de punta a punta con un cliente del conector: la sesión que lo hizo tenía en caché la lista de herramientas anterior al pase y no ve ni `asignaciones` ni `cambiar_asignacion`. Hay que reconectar el conector (o abrir sesión nueva) y probarlo | PENDIENTE |
+| 100.4 | Paquete de ChatGPT: la herramienta nueva escribe, así que saldrá retenida hasta revisión, como las de 85.2; va con el paquete 1.0.18 | PENDIENTE |
+
