@@ -342,21 +342,49 @@ Vercel. Sin mirar en pantalla antes de subir; de y pt sin revisión nativa.
 
 ## Eje de tareas: cajón «sin plazo válido» y 15 min de margen en las ayudas — EJECUTADO el 2026-11-18 (#165, merge `3f9d3dd9`; Vercel Production `success`; orden de Jose: «sí, arregla y sube en hotfix»); en `develop` el mismo día (`08406990`); back §83
 
+## La tarea con incidencia se marca en listado, detalle y calendario — EJECUTADO el 2026-11-27 (#170, merge `7a425269`; Vercel Production `success` 10:32 UTC; orden de Jose: «abre», y lo fusionó él); en `develop` el mismo día (`f7073924`, `2a1ac567`)
+
+Hotfix desde `main`. La tarea que tiene o ha tenido incidencia lleva el triángulo de aviso con
+tres casos (abierta, resuelta, cancelada por la incidencia): pastilla encima del título en el
+listado, pastilla con las demás en el detalle y marca en la esquina de la ficha del calendario,
+que con la incidencia abierta va roja entera. El calendario lee `incidentStatus` del resumen, en
+prod desde el mismo día (API #309, `bdb1ff3`). Sin variables ni cambios de build. El check de
+Vercel del PR (Preview) falló, como en los hotfixes anteriores; el de producción terminó bien.
+Sin ver en producción desde la sesión que lo escribió.
+
 ---
 
-## Pase de RRHH: contrato de trabajo, convenios, puestos y complementos, moneda — PENDIENTE (preparado el 2026-11-26; en `develop` `cb845931`)
+## Pase de RRHH: contrato de trabajo, convenios, puestos y complementos, moneda — EJECUTADO el 2026-11-29 (#172, merge `258672c9`; Vercel Production `Ready`; orden de Jose: «dale», y lo fusionó él)
+
+**Registro del 29-nov.** El back subió primero (API `main 54f7964`, reglas de Firestore y
+migraciones 071/072; back §98) y avisó con «API arriba». Después, con la orden de Jose:
+
+1. Las cuatro variables de la §2, añadidas en Vercel Production (base `https://api.checkbiz360.com`).
+2. PR #172, de `release/pase-2026-11-29` (`16990f03` = `develop afecf078` + `main 7a425269`) a `main`.
+3. Jose lo fusionó; despliegue de producción `Ready` en 53 s, sirviendo `saas.encodebiz.com`.
+4. `main` de vuelta en `develop` (`36ac751d`), sin cambios de contenido.
+
+**Sin comprobar al cierre:** ninguna pantalla nueva vista con sesión en producción. Las sondas
+sin sesión dan 401 `auth/2fa_required` en los cuatro handlers, igual que en uno inexistente, así
+que no prueban que las variables se lean. Queda la §5 por recorrer.
+
+**Fuera de este pase:** las etiquetas sin «€» (`develop e140a2fb`), para el siguiente.
+
+Lo que sigue es el documento tal como se preparó antes del pase.
 
 Lo que `develop` tiene y `main` no, revisado el 26-nov contra `origin/main` (`d410eebd`, hotfix
-#168 del 20-nov) y contra las variables de producción de Vercel. Nada de esto está en
-producción. **No se fusiona ni se toca Vercel sin el sí de Jose.**
+#168 del 20-nov) y contra las variables de producción de Vercel. Nada de esto estaba en
+producción al prepararlo.
 
 ### 0. Resumen
 
 - **Faltan cuatro variables en Vercel (producción).** Comprobado con `vercel env ls production`
   el 26-nov: no existe ninguna de las cuatro. Sin ellas el proxy responde `auth/forbidden`
   (no es la sesión: es que falta la variable) y las pantallas nuevas no cargan. Ver §2.
-- **El back va primero.** Todo lo nuevo llama a rutas que hoy solo existen en `staging` de la
-  API. Las secciones del back y su estado están pedidas a la sesión de la API; ver §3.
+- **El back va primero, y el panel el mismo día.** Todo lo nuevo llama a rutas que hoy solo
+  existen en `staging` de la API (back §86 a §92; guion conjunto en back §93). Con el panel
+  nuevo y la API vieja **se pierden datos**: los puestos adicionales se guardan sin error y la
+  API vieja no los conoce. Ver §3.
 - **`develop` no fusiona limpio en `main`: cinco conflictos.** Los hotfixes del 17 al 20-nov
   entraron en `main` por su cuenta y `develop` los tiene con otros commits. Se resuelve en una
   rama `release/`, como el 11-nov. Ver §4.
@@ -374,15 +402,15 @@ contenido: 107 ficheros, +7.433 / −479.
 
 | Qué ve el cliente | Merges en `develop` | Necesita en el back |
 |---|---|---|
-| **Contrato de trabajo**: se lee al subirlo; «Lo que dice el contrato» y «Aplicar a la ficha» en la ficha del documento; avisos en Inicio | `ff08fabe`, `16fe13ec`, `0ccaeba1` | merlin, `/api/v1/gpt/contratos-laborales` — back § por confirmar |
-| **Contrato desde el empleado** (TDR-002): una línea en la ficha, y «Aplicar» crea el puesto si no existe | `8b7fe8b2` | la misma ruta, `GET /empleado/{id}` — back § por confirmar |
-| **«Esperando al convenio»** (TDR-003) en la ficha del documento y en la línea del empleado | `6981791a` | back § por confirmar |
-| **Convenios colectivos** (TDR-001): pantalla en Gestión documental, «Referenciar convenio», detalle con tablas, bloque «Convenio» en la lectura y selector al subir | `de6a4e3f`, `29f0f079`, `40ef074e`, `bcf8c71e` | `entities`, `/api/v1/agreements` — back § por confirmar |
-| **Puestos y complementos** (TDR-010): varios puestos por persona y sucursal en una lista, complementos en tarea y turno, catálogo en Configuración de la empresa y en modal | `7ead315f`, `def98034`, `04ee7254`, `ef258b1e`, `b8169512`, `96257ba4`, `6aa86323`, `61ddced2` | `employees`, `/api/v1/employees/supplements`; `tasks` y calendario con puesto y complementos — back § por confirmar |
-| **La moneda es de la empresa** (ADR-0003): los importes del panel llevan la moneda configurada; sin moneda, el número a secas. Incluye complementos, precio del puesto y contrato de trabajo | `6962f7d4`, `c975df7e` | el campo `currency` de la empresa — back § por confirmar |
-| **Bandeja de avisos** en todo el panel (burbuja) | `ff08fabe`, `da60f3a6` | `/api/v1/inbox` (`PATCH`) y la colección `entities/{e}/inbox` — servicio y back § por confirmar |
-| Cartera: clientes por fecha de alta; cambiar el PDF al editar un contrato; la ficha del cliente se relee entre bloques | `028d1911`, `1a37c9d7`, `d019fdc0`, `502f67f9` | orden por fecha de alta en `customers` — back § por confirmar |
-| El aviso del horario por tareas dice quién y por qué (el error de la API conserva `details`) | `75a540d9` | back § por confirmar |
+| **Contrato de trabajo**: se lee al subirlo; «Lo que dice el contrato» y «Aplicar a la ficha» en la ficha del documento; avisos en Inicio | `ff08fabe`, `16fe13ec`, `0ccaeba1` | back §86: merlin, `/api/v1/gpt/contratos-laborales` (`merlin`, `documents`, `entities`) |
+| **Contrato desde el empleado** (TDR-002): una línea en la ficha, y «Aplicar» crea el puesto si no existe | `8b7fe8b2` | back §91: la misma ruta, `GET /empleado/{id}` |
+| **«Esperando al convenio»** (TDR-003) en la ficha del documento y en la línea del empleado | `6981791a` | back §91 |
+| **Convenios colectivos** (TDR-001): pantalla en Gestión documental, «Referenciar convenio», detalle con tablas, bloque «Convenio» en la lectura y selector al subir | `de6a4e3f`, `29f0f079`, `40ef074e`, `bcf8c71e` | back §87: `entities`, `/api/v1/agreements`; ruta nueva de nginx (87.1) |
+| **Puestos y complementos** (TDR-010): varios puestos por persona y sucursal en una lista, complementos en tarea y turno, catálogo en Configuración de la empresa y en modal | `7ead315f`, `def98034`, `04ee7254`, `ef258b1e`, `b8169512`, `96257ba4`, `6aa86323`, `61ddced2` | back §89: `employees`, `/api/v1/employees/supplements`; migraciones 071 y 072; ocho servicios |
+| **La moneda es de la empresa** (ADR-0003): los importes del panel llevan la moneda configurada; sin moneda, el número a secas. Incluye complementos, precio del puesto y contrato de trabajo | `6962f7d4`, `c975df7e` | back §90: `currency` de la empresa y el script de relleno (90.2) |
+| **Bandeja de avisos** en todo el panel (burbuja) | `ff08fabe`, `da60f3a6` | back §86: `entities` sirve `PATCH /api/v1/inbox/{id}` (nginx 86.2); la burbuja lee `entities/{e}/inbox` de Firestore, con reglas nuevas (86.1) |
+| Cartera: clientes por fecha de alta; cambiar el PDF al editar un contrato; la ficha del cliente se relee entre bloques | `028d1911`, `1a37c9d7`, `d019fdc0`, `502f67f9` | back §92: `customers`. El refresco entre bloques es solo del panel |
+| El aviso del horario por tareas dice quién y por qué (el error de la API conserva `details`) | `75a540d9` | nada: el código de error ya está en `main` de la API |
 | **«Importar tareas»** en la cabecera de Gestión de tareas: el importador general, por sucursal | `2cc4a1cb` | nada nuevo: back §3 (cuadrantes por plantilla), en prod desde el 17-oct |
 | Equipos: la columna Acciones centrada | `b65a91eb` | nada |
 | Modales y formularios nuevos con el armazón y los espacios del panel; «Catálogo de complementos» como acción secundaria | `5d0e4a8d`, `6aa86323`, `61ddced2` | nada |
@@ -395,8 +423,8 @@ con otros commits: de ahí los conflictos de la §4.
 
 ### 2. Variables de Vercel (producción)
 
-Las cuatro faltan hoy. El valor es la base de la API de producción más la ruta; **la ruta la
-confirma el back** antes de escribirla.
+Las cuatro faltan hoy. El valor es la base de la API de producción más la ruta. Las cuatro
+rutas están **confirmadas por el back** el 26-nov.
 
 | Variable | Handler del proxy | Base esperada | Si falta |
 |---|---|---|---|
@@ -412,29 +440,58 @@ confirma el back** antes de escribirla.
 
 ### 3. Orden y dependencias con el back
 
-Pedido a la sesión de la API el 26-nov; **pendiente de su respuesta**. Lo que tiene que quedar
-escrito aquí antes del pase:
+Contestado por la sesión de la API el 26-nov; el detalle está en `proximo-pase-back.md`, §86 a
+§94. Lo que el panel necesita saber:
 
-1. Sección de `proximo-pase-back.md` de cada fila de la §1, y si está en `staging` o en prod.
-   El documento del back acaba en §85 (21-nov): convenios, contrato de trabajo, TDR-010, moneda,
-   bandeja y TDR-003 no están apuntados todavía.
-2. Qué servicios corren en prod. La última nota del panel (20-oct) decía que nginx de
-   `employees` solo abría `/teams` y que `entities` no corría; hoy `entities` sirve la solicitud
-   de eliminación y el nicho, pero `/agreements` y `/employees/supplements` hay que sondearlos.
-3. Qué servicio sirve `/api/v1/inbox`.
-4. Migraciones, variables del servidor, índices o reglas de Firestore y funciones que entren.
+- **Todo está solo en `staging` de la API.** En prod, `supplements`, `agreements`, `inbox` y
+  `contratos-laborales` darían hoy 404: el código no ha subido.
+- **La nota del 20-oct de este documento (§5) está vieja en dos puntos:** nginx de prod publica
+  `/api/v1/employees/` entero, no solo `/teams`, y `entities` sí corre.
+- **nginx de prod: faltan dos rutas**, `/api/v1/inbox` y `/api/v1/agreements`. Van en el merge
+  del back.
+- **Migraciones 071 y 072**, a mano (back §89). Como cambia `shared`, el día del pase se
+  construyen todas las imágenes (back §93). La 071 reescribe `checklogs_raw` con bloqueo:
+  medida en prod el 26-nov, 5.251 filas y 11 MB (13 MB con índices), así que el bloqueo
+  estimado es de un segundo o menos y no pide ventana propia (back 89.1).
+- **Corte previsto:** menos de un minuto, al cambiar los contenedores. Es estimación del back
+  a partir del pase del 11-nov, no una medida.
+- **Reglas de Firestore, antes que el código** (back 86.1): `readings` cerrada y
+  `entities/{e}/inbox` de solo lectura para propietario y administradores. Comprobado en el
+  panel el 26-nov:
+  - La burbuja solo se monta para `owner` y `admin` (`AdminLayout.tsx`), y el apartado del
+    contrato, que es el otro sitio que escucha la bandeja, solo lo ve quien puede eliminar
+    documentos. Un miembro normal no abre esa escucha.
+  - El panel **no lee de Firestore** `readings`, `agreements`, `agreement_gaps` ni `ai_usage`:
+    los convenios y la lectura van siempre por el proxy. Cerrarlas (back 87.5) no rompe nada.
+- **Sin comprobar por el back:** si el alta de empresa (`createEntity`, Cloud Functions) escribe
+  `currency` (back 90.3). Sin moneda, el panel enseña el número a secas.
 
-**Guion, en orden:**
+**Guion, en orden (back §93):**
 
-1. Back: migraciones, reconstruir servicios, rutas de nginx. Sondear cada base nueva sin token:
-   tiene que dar **401**, no 404 ni 502.
-2. Vercel: añadir las cuatro variables de la §2 en Production.
-3. Panel: rama `release/`, conflictos, PR a `main` (§4). El despliegue de `main` ya lleva las
-   variables.
-4. Comprobación en producción (§5).
+1. Back: reglas de Firestore, migraciones 071 y 072, merge `staging → main`, `.env`, construir,
+   levantar, nginx, sondas (cada base nueva sin token da **401**, no 404 ni 502) y el script de
+   moneda.
+2. El back avisa: «API arriba».
+3. Vercel: añadir las cuatro variables de la §2 en Production.
+4. Panel: rama `release/`, conflictos, PR a `main` (§4). El despliegue ya lleva las variables.
+5. Comprobación en producción (§5).
 
-Si el panel sube antes que el back, las pantallas nuevas dan error; nada de lo que ya funciona
-se rompe, salvo lo que se indica en la §6.
+**El orden no se puede invertir.** Si el panel sube antes:
+
+- los puestos adicionales de una persona **se guardan sin error y se pierden** (la API vieja no
+  conoce `jobs`);
+- complementos, convenios y «Lo que dice el contrato» dan 404;
+- la burbuja de avisos sale vacía.
+
+Al revés es seguro: el panel viejo aguanta la API nueva. La única ventana es que, con API nueva
+y panel viejo, quien suba un contrato recibe un correo y un aviso que su panel aún no enseña;
+por eso el panel sube **el mismo día** (back 86.6).
+
+**No entra o espera a Jose (back §94):** la cobertura de convenios («por sembrar», apagada), el
+mínimo legal y la siembra de convenios, releer los contratos ya subidos en prod, la campaña
+in-app de complementos (se enciende con el panel ya en prod, destino `/entity?tab=supplements`)
+y el apartado de RRHH, sin decidir. **Sin hacer:** el QA del §10 de TDR-010 y la prueba en
+navegador de TDR-002 y TDR-003.
 
 ### 4. Ramas: cinco conflictos al fusionar `develop` en `main`
 
@@ -484,6 +541,15 @@ Con una empresa de prueba, propietario:
   enseñan nada de complementos y el resto sigue; conviene comprobarlo en el paso 4 del guion.
 - **Vuelta atrás:** en Vercel, promover el despliegue anterior de `main`. Las variables nuevas
   no molestan al código viejo.
+
+### Validado en staging
+
+- **«Importar tareas» — 26-nov, por Jose en el panel local contra staging.** Cuidama Servicios,
+  sucursal Distrito Carabanchel, una pestaña (una persona en «Por tareas»), semana del 30-nov
+  al 6-dic, 14 filas. La propuesta dio solo avisos (domingo libre, viaje frente a la tolerancia
+  de entrada, clientes fuera de la cartera) y, tras confirmar, las 14 tareas existen en staging
+  con su fecha, hora, dirección y estado «asignada» (comprobado por el conector). Sin probar: el
+  salto del selector con una sola sucursal y la sucursal preseleccionada desde el filtro.
 
 ### 7. Abierto, para Jose
 
