@@ -3649,7 +3649,7 @@ Queda abierto:
 | # | Qué | Estado |
 |---|---|---|
 | 98.1 | `backfill-entity-currency.js --apply` en prod (5 empresas → `EUR`) | HECHO el 29-nov (orden de Jose: «ponle euros a las empresas»): 5 empresas con `currency=EUR`; el simulado de después da 0 sin moneda |
-| 98.2 | Panel en prod (variables de Vercel y release) | Lo hace la sesión del panel |
+| 98.2 | Panel en prod (variables de Vercel y release) | HECHO el 29-nov por la sesión del panel, con la orden de Jose allí: PR #172 del panel (main `258672c9`), cuatro variables en Vercel Production. **Sin comprobar con sesión:** a las 19:07 UTC los logs de nginx solo llevan mis sondas en las rutas nuevas; ninguna petición del panel a `/employees/supplements`, `/agreements`, `/inbox` ni `/gpt/contratos-laborales` todavía |
 | 98.3 | Mínimo legal (87.4) y convenios | Los sube Jose; sin mínimo legal, un contrato sin convenio sale como estimado |
 | 98.4 | Pasada de cobertura de convenios | Apagada en prod; se enciende quitando la variable y recreando `entities` |
 | 98.5 | Rentman (A9) | Subió sin prueba propia |
