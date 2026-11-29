@@ -3648,11 +3648,11 @@ Queda abierto:
 
 | # | Qué | Estado |
 |---|---|---|
-| 98.1 | `backfill-entity-currency.js --apply` en prod (5 empresas → `EUR`) | Espera el OK de Jose; hasta entonces los importes salen sin símbolo |
+| 98.1 | `backfill-entity-currency.js --apply` en prod (5 empresas → `EUR`) | HECHO el 29-nov (orden de Jose: «ponle euros a las empresas»): 5 empresas con `currency=EUR`; el simulado de después da 0 sin moneda |
 | 98.2 | Panel en prod (variables de Vercel y release) | Lo hace la sesión del panel |
 | 98.3 | Mínimo legal (87.4) y convenios | Los sube Jose; sin mínimo legal, un contrato sin convenio sale como estimado |
 | 98.4 | Pasada de cobertura de convenios | Apagada en prod; se enciende quitando la variable y recreando `entities` |
 | 98.5 | Rentman (A9) | Subió sin prueba propia |
 | 98.6 | `/api/v1/employees/delegated/supplements` sin sesión: 404 en prod y 401 en staging | Es el cierre de `/delegated/` del nginx de prod; staging no lo tiene igual. Sin efecto para el cliente; anotar para igualar |
 | 98.7 | Deuda de la suite: 5 pruebas viejas y 9 de hoja informativa sin ejecutar (95.13) | Pendiente |
-
+| 98.8 | Guiones de QA 60, 61 y 62 con sus PDF ficticios | Commiteados el 29-nov: develop `228eba2`, staging `aee2902` (`[skip ci]`, solo `qa/`, sin despliegue) |
