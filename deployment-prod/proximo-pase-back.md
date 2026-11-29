@@ -3666,7 +3666,8 @@ Salió de la prueba de Jose en prod con Encodebiz: convenio de hostelería de Ma
 | 99.1 | `POST /api/v1/gpt/contratos-laborales/:documentId/precio` `{entityId, agreementId, year, rowIndex}`: la misma cuenta que «Aplicar» (`precioDelCatalogo`), sin escribir. Responde `hourlyPrice`, `agreementRef`, `rowIndex`, `annualHours`, `basis`. Probado con sesión en staging (tres filas, errores, 403 a un empleado, la lectura no cambia) | HECHO |
 | 99.2 | El contrato que da solo el nivel contra una tabla por niveles: las candidatas son las filas de ese nivel («III» en cada tipo de empresa; no «III - A» ni el cocinero de catering) y el aviso dice «casa con varias filas de la tabla, una por bloque (…): elige la fila» en vez de «no casa con ninguna». 302 pruebas de `merlin`, tres nuevas | HECHO |
 | 99.3 | Comprobado en prod sin escribir: con el contrato de prueba las candidatas son las filas 3, 9 y 15, y el precio sale a 9,99, 9,73 y 9,03 | HECHO |
-| 99.4 | Panel: cableado en su `develop` (`5faccbc0`); sube con la orden de Jose en su sesión. El aviso nuevo solo sale en lecturas nuevas | PENDIENTE (panel) |
-| 99.5 | El panel enseña crudo `unofficial_source` al referenciar un convenio por un enlace no oficial: encargado al panel (su hotfix #173) | PENDIENTE (panel) |
+| 99.4 | Panel con la vista previa del precio | EN PROD el 29-nov (panel #174, main `7d880419`, orden de Jose en su sesión). Relectura del contrato de prueba en prod a las 19:36 UTC: el aviso nuevo sale. Sin comprobar aún con sesión que el precio cambie al elegir fila |
+| 99.5 | El panel enseñaba crudo `unofficial_source` al referenciar un convenio por un enlace no oficial | EN PROD el 29-nov (panel #173, main `e50bc264`) |
 | 99.6 | El convenio de la prueba quedó como provincial de Madrid y el contrato lo lee como autonómico: sin efecto en la prueba; mirar qué se elige al referenciar | PENDIENTE |
-
+| 99.7 | `agreementMatch.rowCandidates`: la propuesta lleva las filas candidatas cuando hay que elegir entre varias | EN STAGING el 29-nov (develop `40e7657`, staging `b773736`, `merlin` en dev); NO en prod; el panel aún no lo usa |
+| 99.8 | Texto del panel: «Sin fila de la tabla: el salario es el que dice el contrato» sale también cuando el contrato no trae salario | Pasado a la sesión del panel |
