@@ -3593,7 +3593,7 @@ el espejo: en el calendario, cancelada + `resolved` = cancelada por la incidenci
 
 | 95.13 | **Pasada completa del 29-nov** (orden de Jose: «haz tú de nuevo una pasada completa de QA y si todo va bien valida la subida»). Dev reconstruido ENTERO desde `ecf5ad8`. Copia limpia del commit: tipos de los 21 paquetes sin errores; unitarias 1.613 pasan, 0 fallan, 6 saltadas. Arnés de reglas en el emulador: 143 ok. Suite de Playwright contra staging: 601 pruebas; 581 pasan, 5 fallan, 15 no se ejecutaron en la primera vuelta (9 de la hoja informativa, por ir en serie tras un fallo, y las 6 de facturación, que pasadas aparte dan 6 de 6). Los tres guiones nuevos (60, 61, 62): 42 pruebas, 63 veredictos en PASA, ninguno en FALLA. **Los 5 fallos no son de este pase**: `CLI-18-01/02` y `HOJ-02-01`/`HOJ-05-04` son la regla del canal (el propietario por un canal que no es el panel solo ve documentos de `worker`; en prod desde el 11-nov): la suite se presenta como `encodebiz-qa/1.0` y cuenta como app; comprobado con el mismo listado: 0 documentos de cliente con ese agente y 12 con uno de navegador. `CHK-08-49` es la regla de sospecha por turno (`2d72cd8`, 8-nov, en prod el 11-nov). Ni el canal ni la sospecha ni la hoja informativa cambian entre `main` y `staging`. Deuda: poner esas pruebas al día y que la suite pueda presentarse como panel; las 9 de la hoja informativa quedaron sin ejecutar | HECHO |
 
-## 97. Guion del pase, puesto al día el 2026-11-27 (sustituye al orden del §93; las filas de §86 a §92 siguen valiendo)
+## 97. Guion del pase, puesto al día el 2026-11-27 — EJECUTADO el 2026-11-29 (registro §98) (sustituye al orden del §93; las filas de §86 a §92 siguen valiendo)
 
 `staging` ha cambiado desde que se escribió el §93: hoy lleva además la validación del turno (95.2), los turnos sin
 importes para quien no ve dinero, los tres arreglos del contrato sin fila (95.8), la casilla del precio al catálogo
@@ -3615,13 +3615,44 @@ Ensayado el 27-nov, sin tocar nada:
 
 | # | Paso | Estado |
 |---|---|---|
-| 97.1 | Línea base de `email_outbox` y `alert_sent` | PENDIENTE |
-| 97.2 | Copia de las reglas de prod a esta carpeta y `firebase deploy --only firestore:rules --project encodebiz-services` (inbox, readings, agreements, agreement_gaps, ai_usage) | PENDIENTE |
-| 97.3 | Migraciones 071 (con `SET lock_timeout = '5s'`) y 072, una a una | PENDIENTE |
-| 97.4 | PR `staging → main` con el árbol de `staging`, `[skip ci]`; tipos y pruebas antes de fusionar | PENDIENTE |
-| 97.5 | Prod: `.env.production` (`PANEL_URL` comprobada; `ENTITIES_COVERAGE_JOB_DISABLED=true`), `git pull` con la clave `github_deploy`, `build` de todo sin cortar, `up -d`, `nginx -t` del fichero nuevo en contenedor aparte (trae `inbox` y `agreements`) y `restart nginx` | PENDIENTE |
-| 97.6 | Sondas por el borde comparadas con staging y `/health` de todos los servicios | PENDIENTE |
-| 97.7 | Recorrido de moneda simulado y, con OK, `--apply`; mínimo legal si Jose lo decide | PENDIENTE |
-| 97.8 | «API arriba» a la sesión del panel: 4 variables de Vercel y su release (`develop → main`, 5 conflictos a favor de `develop`) | PENDIENTE |
-| 97.9 | Cola de correo y `alert_sent` contra la línea base; `logs merlin` sin llamadas sin empresa | PENDIENTE |
+| 97.1 | Línea base de `email_outbox` y `alert_sent` | HECHO el 29-nov (§98) |
+| 97.2 | Copia de las reglas de prod a esta carpeta y `firebase deploy --only firestore:rules --project encodebiz-services` (inbox, readings, agreements, agreement_gaps, ai_usage) | HECHO el 29-nov (§98) |
+| 97.3 | Migraciones 071 (con `SET lock_timeout = '5s'`) y 072, una a una | HECHO el 29-nov (§98) |
+| 97.4 | PR `staging → main` con el árbol de `staging`, `[skip ci]`; tipos y pruebas antes de fusionar | HECHO el 29-nov (§98) |
+| 97.5 | Prod: `.env.production` (`PANEL_URL` comprobada; `ENTITIES_COVERAGE_JOB_DISABLED=true`), `git pull` con la clave `github_deploy`, `build` de todo sin cortar, `up -d`, `nginx -t` del fichero nuevo en contenedor aparte (trae `inbox` y `agreements`) y `restart nginx` | HECHO el 29-nov (§98) |
+| 97.6 | Sondas por el borde comparadas con staging y `/health` de todos los servicios | HECHO el 29-nov (§98) |
+| 97.7 | Recorrido de moneda simulado y, con OK, `--apply`; mínimo legal si Jose lo decide | Simulado hecho (5 empresas → EUR); `--apply` espera el OK de Jose; mínimo legal sin sembrar |
+| 97.8 | «API arriba» a la sesión del panel: 4 variables de Vercel y su release (`develop → main`, 5 conflictos a favor de `develop`) | Aviso enviado a las 19:01 UTC; el panel espera la orden de Jose en su sesión |
+| 97.9 | Cola de correo y `alert_sent` contra la línea base; `logs merlin` sin llamadas sin empresa | HECHO el 29-nov (§98) |
+
+## 98. Registro del pase — 2026-11-29, de 18:54 a 19:01 UTC (orden de Jose: «encárgate de orquestar la pasada a prod y dame caña»)
+
+Se adelantó a las 19:55 de Madrid en vez de las 00:00: domingo, 1 fichaje en la hora anterior y 0 en los 15 minutos previos.
+
+| Hora UTC | Paso | Resultado |
+|---|---|---|
+| 18:54 | Línea base | `email_outbox` 993, todos enviados, 0 pendientes; `alert_sent` 1.478; prod en `bdb1ff3`, sin cambios locales, 433 GB libres |
+| 18:55 | Reglas de Firestore en `encodebiz-services` | Lo publicado antes era igual a `main` (sin deriva); copia en `2026-11-29-firestore-rules-prod-antes.rules`; lo publicado después, igual a `staging` |
+| 18:57 | Migración 071 | 4 `ALTER TABLE`; la reescritura de `checklogs_raw` (5.529 filas), 0,24 s; `lock_timeout` de 5 s sin llegar a esperar |
+| 18:57 | Migración 072 | `CREATE TABLE`, `CREATE INDEX`; sin errores en `checkinbiz analytics tasks sync` |
+| 18:58 | PR #310, `release/pase-2026-11-29 → main` | Commit con el árbol de `staging` (`ecf5ad8`) y padres `main` y `staging`; merge `54f7964`, `[skip ci]`, sin CI lanzado; rama de release borrada. `cartera.ts` repasado: solo cambia el formato en euros por la moneda de la empresa |
+| 18:58 | `.env.production` | `ENTITIES_COVERAGE_JOB_DISABLED=true` añadida (copia en `.env.production.antes-pase-2026-11-29`); `EMAIL_SEND_ONLY_TO` no está |
+| 18:58–18:59 | `git pull` y `build` de todo | 19 imágenes, 1 minuto; `nginx -t` del fichero nuevo en contenedor aparte, correcto; simulación del `up`: Postgres «Running», no se recrea |
+| 18:59:43–19:00:09 | `up -d` y `restart nginx` | 19 servicios recreados y sanos en 25 s; Postgres, el mismo contenedor; `docker-compose.yml` no cambiaba |
+| 19:00 | Sondas por el borde | 401 sin sesión en `/api/v1/employees/supplements`, `/api/v1/agreements` (GET y POST), `/api/v1/gpt/contratos-laborales/x` y `PATCH /api/v1/inbox/x` (antes 404 en `agreements` e `inbox`); `/health` 200; el conector de prod lee empresas y costes |
+| 19:00 | Recorrido de moneda, simulado | 5 empresas sin moneda → `EUR` (Ayudarte, Tapissat, Neteges Bisbal, Arendel, Encodebiz). **Sin aplicar: espera el OK de Jose** |
+| 19:01 | Después | `email_outbox` 993 y `alert_sent` 1.478, igual que la línea base; 0 respuestas 5xx en nginx; sin errores en los logs; `entities` dice «cobertura de convenios: trabajo programado desactivado por configuración» |
+| 19:01 | «API arriba» a la sesión del panel | Enviado; sus cuatro variables de Vercel y su release esperan la orden de Jose allí |
+
+Queda abierto:
+
+| # | Qué | Estado |
+|---|---|---|
+| 98.1 | `backfill-entity-currency.js --apply` en prod (5 empresas → `EUR`) | Espera el OK de Jose; hasta entonces los importes salen sin símbolo |
+| 98.2 | Panel en prod (variables de Vercel y release) | Lo hace la sesión del panel |
+| 98.3 | Mínimo legal (87.4) y convenios | Los sube Jose; sin mínimo legal, un contrato sin convenio sale como estimado |
+| 98.4 | Pasada de cobertura de convenios | Apagada en prod; se enciende quitando la variable y recreando `entities` |
+| 98.5 | Rentman (A9) | Subió sin prueba propia |
+| 98.6 | `/api/v1/employees/delegated/supplements` sin sesión: 404 en prod y 401 en staging | Es el cierre de `/delegated/` del nginx de prod; staging no lo tiene igual. Sin efecto para el cliente; anotar para igualar |
+| 98.7 | Deuda de la suite: 5 pruebas viejas y 9 de hoja informativa sin ejecutar (95.13) | Pendiente |
 
