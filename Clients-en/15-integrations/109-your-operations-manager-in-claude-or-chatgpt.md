@@ -11,6 +11,7 @@ Building the week, adding the new hires, finding out who has not clocked in this
 - **"Build next week for the North crew like last week, but Marta is off on Thursday."** It prepares the whole week, shows it to you and applies it when you confirm.
 - **"Add these twelve people and these three sites."** Paste the list your accountant sent, an Excel file or a photo: the assistant reads it, tells you what it will create, and creates it.
 - **"What is going on this month?"** It gives you the month's analysis: which site needs attention and why, who sustains the operation, where clocking in fails and what to fix first. It compares weeks, costs and alerts, and produces the working-time report you need.
+- **"Which customer leaves me the least margin?"** It shows you the portfolio with what each contract brings in and what it costs, and adds the new customer, their address and their contract when you dictate them.
 
 It does all this with the permissions of whoever connects: no more and no less than that person can do in the panel.
 
@@ -114,6 +115,30 @@ Ask for the week of a person or a branch, for any date you like. It shows it acc
 
 Create a task, move it to another day or time, hand it to someone else, cancel it. Also change the standard week of someone on **Standard week**, or change the schedule mode: **Standard week** or **By shifts** for a person or a whole branch, and **By tasks** for a person. If someone has tasks that do not fit **By tasks** (no start time, spanning several days or overlapping), it does not change it and tells you how many. Before touching anything it shows you the before and after and waits for your yes.
 
+### Which job and which supplements each person goes with
+
+If someone has [several jobs](../02-employees/140-several-jobs-for-the-same-person.md) or the work carries a [supplement](../02-employees/141-supplements.md) (driving, public holiday, night work), say so when you ask for the task or the shift, by name: "put Luis on Saturday from 22 to 6 as a driver and with night work". For someone already on a task they are changed the same way: "for Marta, on tomorrow's task, remove the public holiday supplement" or "have her go as supervisor". If you say nothing, the person goes with their default job and without supplements: the assistant does not add them on its own. The names have to be the ones in your catalogue; if it does not recognise one, it tells you.
+
+### Public holidays and absences
+
+See, create, change or delete the public holidays of the company or of a branch, and a person's holidays, sick leave and permitted leave. Before creating anything it asks you whether it is paid: it does not assume.
+
+### Incidents and expenses
+
+Which [incidents](../06-tasks/125-task-incident.md) are open, and resolving them: marking it as solved, replanning the task (another day, another person) or cancelling it. Also the expenses the staff have logged and are pending: it approves or rejects them, and a rejection always carries the reason, which the person reads in the app.
+
+### Keep the customer portfolio
+
+- **See:** the customers, their contracts and the profitability of each one: what it brings in, what it costs in hours and expenses, and whether it goes over the planned hours. The assistant tells you what it implies, not just the figure.
+- **Maintain:** add a customer and change their details, add, change or remove their addresses, create a contract, change it, close it or reopen it, and log an external expense against a contract. When adding a customer it asks you which branches they will be at, or whether at all of them.
+- **In tasks:** when creating a task for a customer it asks you whether people clock in at the customer's address or at the branch and, if the customer has several contracts in force, which one it falls under.
+
+Nothing in the portfolio is deleted from the assistant: the customer is archived and the contract is closed. The contract PDF and the receipts are uploaded and viewed in the panel. The customer's tax ID does not go through the assistant either: it is completed in their record, in the panel. See [Customer portfolio](../17-customer-portfolio/117-what-is-the-customer-portfolio.md).
+
+### Check the inventory
+
+If your company has the inventory, you can ask it what stock there is, which orders are in progress and what material is out of the warehouse. Moving material (transfers, handovers, receipts and recounts) is done in the panel or in the app.
+
 ### Add people and sites
 
 A single person or site, or many at once from your accountant's list, an Excel file or a document. The assistant checks who already exists, tells you what it will create and which address it understood for each site, and creates everything when you confirm. The app welcome is not sent automatically: ask for it once you have checked everything is right. The ID document (DNI/NIE) does not go through the assistant: complete it in each person's record, in the panel.
@@ -180,3 +205,6 @@ Owners and administrators with two-factor authentication enabled. Each person on
 | [Add branches and staff from Excel](../02-employees/110-add-branches-and-staff-from-excel.md) | Bulk onboarding from the panel |
 | [Organisation configuration](../08-branches-and-organisation/61-organisation-settings.md) | Where the Collaborators tab is |
 | [Two-factor authentication](../02-employees/09-two-factor-authentication.md) | The second factor the connection requires |
+| [Several jobs for the same person](../02-employees/140-several-jobs-for-the-same-person.md) | The jobs you can name to the assistant |
+| [Supplements](../02-employees/141-supplements.md) | Your company's supplement catalogue |
+| [Customer portfolio](../17-customer-portfolio/117-what-is-the-customer-portfolio.md) | Customers, contracts and profitability, in the panel |

@@ -467,7 +467,7 @@ Add-ons that connect CheckBiz360 with other software your company already uses, 
 | [Connecting RentmanBiz step by step](15-integrations/95-connect-rentmanbiz.md) | From the Rentman token to the first import |
 | [What gets imported and what stays pending](15-integrations/97-import-and-pending.md) | People, sites, responsibilities and tasks; and what to do with pending items |
 | [Posted hours and alerts](15-integrations/96-posted-hours-and-alerts.md) | Reading the panel, discrepancies and FAQs |
-| [Your operations manager in Claude or ChatGPT](15-integrations/109-your-operations-manager-in-claude-or-chatgpt.md) | Connecting your company to your assistant and what to ask it: the whole week, bulk onboarding, single changes |
+| [Your operations manager in Claude or ChatGPT](15-integrations/109-your-operations-manager-in-claude-or-chatgpt.md) | Connecting your company to your assistant and what to ask it: the whole week, bulk onboarding, single changes with their job and supplements, public holidays, incidents and the customer portfolio |
 
 
 ---

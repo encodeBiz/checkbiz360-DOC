@@ -10,6 +10,7 @@ Montar la semana, dar de alta a la gente nueva, saber quién no ha fichado esta 
 - **«Lucía no ha fichado, ¿quién puede cubrir su servicio de las diez?»** El asistente le dice quién está libre a esa hora, quién podría con reparos y quién no está, y hace el cambio cuando usted elige.
 - **«Monta la semana de la cuadrilla de Norte igual que la pasada, pero Marta libra el jueves.»** Prepara la semana entera, se la enseña y la aplica cuando usted confirma.
 - **«Da de alta a estas doce personas y estos tres centros.»** Pegue la lista que le mandó la gestoría, un Excel o una foto: el asistente la lee, le dice qué va a crear y lo crea.
+- **«¿Qué cliente me deja menos margen?»** Le enseña la cartera con lo que cada contrato ingresa y lo que cuesta, y da de alta el cliente nuevo, su dirección y su contrato cuando usted se lo dicta.
 - **«¿Qué está pasando este mes?»** Le cuenta el análisis del mes: qué centro pide atención y por qué, quién sostiene la operación, dónde falla el fichaje y qué conviene arreglar primero. Compara semanas, costes y alertas, y le saca el informe de jornada que necesite.
 
 Todo esto lo hace con los permisos de quien conecta: ni más ni menos de lo que esa persona puede hacer en el panel.
@@ -114,6 +115,30 @@ Pídale la semana de una persona o de una sucursal, de la fecha que quiera. Se l
 
 Crear una tarea, moverla de día o de hora, pasársela a otra persona, cancelarla. También cambiar la semana tipo de alguien que está en **Semana tipo**, o cambiar el modo del horario: **Semana tipo** o **Por turnos** a una persona o a una sucursal entera, y **Por tareas** a una persona. Si alguien tiene tareas que no encajan en **Por tareas** (sin hora de inicio, de varios días o solapadas), no lo cambia y le dice cuántas. Antes de tocar nada le enseña el antes y el después y espera su sí.
 
+### Con qué puesto y con qué complementos va cada persona
+
+Si alguien tiene [varios puestos](../02-empleados/140-varios-puestos-por-persona.md) o el servicio lleva un [complemento](../02-empleados/141-complementos.md) (conducción, festivo, nocturnidad), dígalo al pedir la tarea o el turno, por su nombre: «pon a Luis el sábado de 22 a 6 como conductor y con nocturnidad». A quien ya está en una tarea se le cambian igual: «a Marta, en la tarea de mañana, quítale el complemento de festivo» o «que vaya como encargada». Si no dice nada, la persona va con su puesto predeterminado y sin complementos: el asistente no los pone por su cuenta. Los nombres tienen que ser los de su catálogo; si no reconoce uno, se lo dice.
+
+### Festivos y ausencias
+
+Ver, crear, cambiar o borrar los festivos de la empresa o de una sucursal, y las vacaciones, bajas y permisos de una persona. Antes de crear nada le pregunta si es retribuido: no lo supone.
+
+### Incidencias y gastos
+
+Qué [incidencias](../06-tareas/125-incidencia-en-la-tarea.md) hay abiertas y resolverlas: darla por resuelta, replanificar la tarea (otro día, otra persona) o cancelarla. También los gastos que la plantilla ha apuntado y están pendientes: los aprueba o los rechaza, y el rechazo lleva siempre el motivo, que la persona lee en la app.
+
+### Llevar la cartera de clientes
+
+- **Ver:** los clientes, sus contratos y la rentabilidad de cada uno: lo que ingresa, lo que cuesta en horas y gastos, y si pasa de las horas previstas. El asistente le dice lo que implica, no la cifra sola.
+- **Mantener:** dar de alta un cliente y cambiar sus datos, añadir, cambiar o quitar sus direcciones, crear un contrato, cambiarlo, cerrarlo o reabrirlo, y apuntar un gasto externo a un contrato. Al dar de alta un cliente le pregunta en qué sucursales estará, o si en todas.
+- **En las tareas:** al crear una tarea de un cliente le pregunta si se ficha en la dirección del cliente o en la sucursal y, si el cliente tiene varios contratos vigentes, en cuál entra.
+
+Desde el asistente no se borra nada de la cartera: el cliente se archiva y el contrato se cierra. El PDF del contrato y los tickets se suben y se ven en el panel. El NIF del cliente tampoco pasa por el asistente: se completa en su ficha, en el panel. Ver [Cartera de clientes](../17-cartera-de-clientes/117-que-es-la-cartera-de-clientes.md).
+
+### Consultar el inventario
+
+Si su empresa tiene el inventario, puede preguntarle qué existencias hay, qué pedidos están en marcha y qué material está fuera del almacén. Mover material (traspasos, entregas, recepciones y recuentos) se hace en el panel o en la app.
+
 ### Dar de alta gente y centros
 
 Una persona o un centro sueltos, o muchos de una vez a partir de la lista de la gestoría, de un Excel o de un documento. El asistente comprueba quién existe ya, le dice qué va a crear y qué dirección ha entendido de cada centro, y crea todo cuando usted confirma. La bienvenida a la app no se manda sola: pídasela cuando haya comprobado que todo está bien. El DNI o NIE no pasa por el asistente: se completa en la ficha de cada persona, en el panel.
@@ -178,5 +203,8 @@ Propietarios y administradores con el segundo factor activado. Cada uno ve solo 
 | [Tablero de disponibilidad](../04-calendario-y-horarios/98-tablero-de-disponibilidad.md) | La disponibilidad que el asistente cruza para cubrir a alguien |
 | [Importar el cuadrante semanal](../04-calendario-y-horarios/108-importar-el-cuadrante-semanal.md) | Lo mismo que le pide al asistente, hecho con una hoja de Excel desde el panel |
 | [Dar de alta sucursales y plantilla desde Excel](../02-empleados/110-dar-de-alta-sucursales-y-plantilla-desde-excel.md) | Las altas en bloque desde el panel |
+| [Varios puestos para la misma persona](../02-empleados/140-varios-puestos-por-persona.md) | Los puestos que puede decirle al asistente |
+| [Complementos](../02-empleados/141-complementos.md) | El catálogo de complementos de su empresa |
+| [Cartera de clientes](../17-cartera-de-clientes/117-que-es-la-cartera-de-clientes.md) | Clientes, contratos y rentabilidad, en el panel |
 | [Configuración de entidad](../08-sucursales-y-entidad/61-configuracion-de-entidad.md) | Dónde está la pestaña Colaboradores |
 | [Autenticación en dos factores](../02-empleados/09-autenticacion-dos-factores.md) | El segundo factor que la conexión exige |

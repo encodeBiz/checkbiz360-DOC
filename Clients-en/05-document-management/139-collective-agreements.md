@@ -68,6 +68,8 @@ Some agreements include **several tables** for the same year: one per scope (in 
 
 **The agreement shows as "Rejected".** The reason is next to it. Most often: the link was not from an official gazette or the document was not the agreement. Reference it again with the official source.
 
+**It will not let me reference the link.** The link is not from the official gazette that publishes the agreement (BOE, regional or provincial gazette): for example, it is the copy posted by a trade union, an employers' association or an advisory firm. Look for the same agreement in the gazette or, if you already have the document, upload it as the **agreement PDF**.
+
 **My agreement is there but without this person's category.** The rows are read from the gazette; if one is missing, let support know, with the agreement and the category. In the meantime, in the reading of the contract use **Type the price by hand**.
 
 **The tables are from a year earlier than the contract.** The most recent one available is used and the reading warns you. When the gazette publishes the new ones, reference the agreement again with that document: the new years are added.

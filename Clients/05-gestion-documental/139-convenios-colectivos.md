@@ -66,6 +66,8 @@ Algunos convenios traen **varias tablas** del mismo año: una por ámbito (en at
 
 **No se pudo leer el documento.** El enlace no era al documento del convenio (una página de búsqueda, un índice), el PDF era una imagen sin texto, o el documento no traía tabla salarial. Vuelva a referenciarlo con el enlace directo al PDF o al texto del boletín.
 
+**No me deja referenciar el enlace.** El enlace no es del boletín oficial que publica el convenio (BOE, boletín autonómico o provincial): por ejemplo, es la copia que cuelga un sindicato, una patronal o una asesoría. Busque el mismo convenio en el boletín o, si ya tiene el documento, súbalo como **PDF del convenio**.
+
 **El convenio sale «Rechazado».** El motivo está al lado. Lo más habitual: el enlace no era de un boletín oficial o el documento no era el convenio. Refiéralo de nuevo con la fuente oficial.
 
 **Mi convenio está pero sin la categoría de esta persona.** Las filas se leen del boletín; si falta alguna, avise a soporte con el convenio y la categoría. Mientras tanto, en la lectura del contrato use **Escribir el precio a mano**.

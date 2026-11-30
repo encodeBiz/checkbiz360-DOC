@@ -467,7 +467,7 @@ Add-ons que conectan CheckBiz360 con otros programas que su empresa ya utiliza, 
 | [Conectar RentmanBiz paso a paso](15-integraciones/95-conectar-rentman.md) | Del token de Rentman a la primera importación |
 | [Qué se importa y qué queda pendiente](15-integraciones/97-importacion-y-pendientes.md) | Personas, centros, responsabilidades y tareas; y qué hacer con lo pendiente |
 | [Horas imputadas y avisos](15-integraciones/96-horas-imputadas-y-avisos.md) | Cómo leer el panel, las divergencias y las preguntas frecuentes |
-| [Su gestor operativo en Claude o ChatGPT](15-integraciones/109-su-gestor-operativo-en-claude-o-chatgpt.md) | Conectar su empresa a su asistente y qué pedirle: la semana entera, altas en bloque, cambios sueltos |
+| [Su gestor operativo en Claude o ChatGPT](15-integraciones/109-su-gestor-operativo-en-claude-o-chatgpt.md) | Conectar su empresa a su asistente y qué pedirle: la semana entera, altas en bloque, cambios sueltos con su puesto y sus complementos, festivos, incidencias y la cartera de clientes |
 
 
 ---

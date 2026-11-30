@@ -11,6 +11,7 @@ Montar a semana, dar entrada às pessoas novas, saber quem não picou o ponto es
 - **«Monta a semana da equipa do Norte igual à anterior, mas a Marta folga na quinta.»** Prepara a semana inteira, mostra-lha e aplica-a quando confirmar.
 - **«Dá entrada a estas doze pessoas e a estes três centros.»** Cole a lista que a contabilidade lhe enviou, um Excel ou uma fotografia: o assistente lê-a, diz-lhe o que vai criar e cria.
 - **«O que se passa este mês?»** Conta-lhe a análise do mês: que centro pede atenção e porquê, quem sustenta a operação, onde falha a picagem e o que convém corrigir primeiro. Compara semanas, custos e alertas, e tira-lhe o relatório de jornada de que precisar.
+- **«Que cliente me deixa menos margem?»** Mostra-lhe a carteira com o que cada contrato rende e o que custa, e dá entrada ao cliente novo, à sua morada e ao seu contrato quando lho ditar.
 
 Faz tudo isto com as permissões de quem liga: nem mais nem menos do que essa pessoa pode fazer no painel.
 
@@ -114,6 +115,30 @@ Peça-lhe a semana de uma pessoa ou de uma sucursal, da data que quiser. Mostra-
 
 Criar uma tarefa, mudá-la de dia ou de hora, passá-la a outra pessoa, cancelá-la. Também mudar a semana tipo de quem está em **Semana tipo**, ou mudar o modo do horário: **Semana tipo** ou **Por turnos** a uma pessoa ou a uma sucursal inteira, e **Por tarefas** a uma pessoa. Se alguém tiver tarefas que não encaixam em **Por tarefas** (sem hora de início, de vários dias ou sobrepostas), não o muda e diz-lhe quantas. Antes de mexer em nada mostra-lhe o antes e o depois e espera pelo seu sim.
 
+### Com que posto e com que complementos vai cada pessoa
+
+Se alguém tiver [vários postos](../02-funcionarios/140-varios-postos-para-a-mesma-pessoa.md) ou o serviço levar um [complemento](../02-funcionarios/141-complementos.md) (condução, feriado, trabalho noturno), diga-o ao pedir a tarefa ou o turno, pelo seu nome: «põe o Luís no sábado das 22 às 6 como motorista e com trabalho noturno». A quem já está numa tarefa mudam-se da mesma maneira: «à Marta, na tarefa de amanhã, tira-lhe o complemento de feriado» ou «que vá como encarregada». Se não disser nada, a pessoa vai com o seu posto predefinido e sem complementos: o assistente não os põe por sua conta. Os nomes têm de ser os do seu catálogo; se não reconhecer algum, diz-lho.
+
+### Feriados e ausências
+
+Ver, criar, mudar ou apagar os feriados da empresa ou de uma sucursal, e as férias, baixas e licenças de uma pessoa. Antes de criar o que for pergunta-lhe se é remunerado: não o supõe.
+
+### Incidências e despesas
+
+Que [incidências](../06-tarefas/125-incidencia-na-tarefa.md) estão abertas e resolvê-las: dá-la por resolvida, replanear a tarefa (outro dia, outra pessoa) ou cancelá-la. Também as despesas que a equipa registou e estão pendentes: aprova-as ou rejeita-as, e a rejeição leva sempre o motivo, que a pessoa lê na app.
+
+### Gerir a carteira de clientes
+
+- **Ver:** os clientes, os seus contratos e a rentabilidade de cada um: o que rende, o que custa em horas e despesas, e se ultrapassa as horas previstas. O assistente diz-lhe o que isso implica, não o valor sozinho.
+- **Manter:** dar entrada a um cliente e mudar os seus dados, acrescentar, mudar ou retirar as suas moradas, criar um contrato, mudá-lo, fechá-lo ou reabri-lo, e registar uma despesa externa num contrato. Ao dar entrada a um cliente pergunta-lhe em que sucursais vai estar, ou se em todas.
+- **Nas tarefas:** ao criar uma tarefa de um cliente pergunta-lhe se o ponto se pica na morada do cliente ou na sucursal e, se o cliente tiver vários contratos em vigor, em qual entra.
+
+A partir do assistente não se apaga nada da carteira: o cliente arquiva-se e o contrato fecha-se. O PDF do contrato e os talões carregam-se e veem-se no painel. O NIF do cliente também não passa pelo assistente: completa-se na sua ficha, no painel. Ver [Carteira de clientes](../17-carteira-de-clientes/117-o-que-e-a-carteira-de-clientes.md).
+
+### Consultar o inventário
+
+Se a sua empresa tiver o inventário, pode perguntar-lhe que existências há, que pedidos estão em curso e que material está fora do armazém. Mover material (transferências, entregas, receções e contagens) faz-se no painel ou na app.
+
 ### Dar entrada a pessoas e centros
 
 Uma pessoa ou um centro soltos, ou muitos de uma vez a partir da lista da contabilidade, de um Excel ou de um documento. O assistente verifica quem já existe, diz-lhe o que vai criar e que morada entendeu de cada centro, e cria tudo quando confirmar. As boas-vindas à app não são enviadas sozinhas: peça-as quando tiver verificado que está tudo bem. O documento de identificação (NIF/DNI) não passa pelo assistente: completa-se na ficha de cada pessoa, no painel.
@@ -180,3 +205,6 @@ Proprietários e administradores com a verificação em dois passos ativada. Cad
 | [Dar entrada a sucursais e equipa a partir de Excel](../02-funcionarios/110-dar-entrada-a-sucursais-e-equipa-a-partir-de-excel.md) | As entradas em bloco a partir do painel |
 | [Configuração da entidade](../08-sucursais-e-entidade/61-configuracao-da-entidade.md) | Onde está o separador Colaboradores |
 | [Autenticação de dois fatores](../02-funcionarios/09-autenticacao-de-dois-fatores.md) | O segundo fator que a ligação exige |
+| [Vários postos para a mesma pessoa](../02-funcionarios/140-varios-postos-para-a-mesma-pessoa.md) | Os postos que pode indicar ao assistente |
+| [Complementos](../02-funcionarios/141-complementos.md) | O catálogo de complementos da sua empresa |
+| [Carteira de clientes](../17-carteira-de-clientes/117-o-que-e-a-carteira-de-clientes.md) | Clientes, contratos e rentabilidade, no painel |

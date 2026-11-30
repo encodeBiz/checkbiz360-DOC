@@ -66,6 +66,8 @@ Algumas convenções trazem **várias tabelas** do mesmo ano: uma por âmbito (n
 
 **Não foi possível ler o documento.** A ligação não era para o documento da convenção (uma página de pesquisa, um índice), o PDF era uma imagem sem texto, ou o documento não trazia tabela salarial. Volte a referenciá-la com a ligação direta para o PDF ou para o texto do boletim.
 
+**Não me deixa referenciar a ligação.** A ligação não é do boletim oficial que publica a convenção (BOE, boletim autonómico ou provincial): por exemplo, é a cópia que um sindicato, uma associação patronal ou um gabinete de contabilidade disponibiliza. Procure a mesma convenção no boletim ou, se já tiver o documento, carregue-o como **PDF da convenção**.
+
 **A convenção aparece «Rejeitada».** O motivo está ao lado. O mais habitual: a ligação não era de um boletim oficial ou o documento não era a convenção. Referencie-a de novo com a fonte oficial.
 
 **A minha convenção está, mas sem a categoria desta pessoa.** As linhas leem-se do boletim; se faltar alguma, avise o suporte com a convenção e a categoria. Entretanto, na leitura do contrato use **Escrever o preço à mão**.
