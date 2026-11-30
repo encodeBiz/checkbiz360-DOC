@@ -3685,3 +3685,13 @@ Salió de la prueba de Jose en prod con Encodebiz: convenio de hostelería de Ma
 | 100.7 | El escaneo de OpenAI marcó `cambiar_cliente` con la 1.0.18 ya en revisión: «appears to solicit a government-issued identifier» (el campo NIF). Quitado de `crear_cliente` y `cambiar_cliente`; el NIF del cliente se completa en el panel. Paquete **1.0.19** con la nota al revisor al día | EN PROD el 29-nov (hotfix #314, merge `53c49b4`; orden de Jose: «claro, despliégalo»; solo `assistant`, 20:52 UTC; develop `84c4993`, staging `6e5e5cc`). Falta que Jose suba el ZIP 1.0.19 y relance el escaneo |
 | 100.8 | `crear_sucursal` y el alta masiva conservan su campo NIF (el de la sucursal): estaban en la versión aprobada y el escaneo no los marca | Sin tocar; decidir si se quitan también |
 
+
+## §101 — Hotfix #315 (30-nov-2026): el listado de documentos acepta todos los tipos
+
+- **Visto por Jose en prod:** filtrar Gestión documental por «Hoja informativa de protección de datos» daba 400 «Invalid type».
+- **Causa:** `findDocuments.controller.ts` tenía su propia lista de tipos y le faltaba `data_protection_notice`; el alta sí lo aceptaba. Era el único tipo del dominio que faltaba.
+- **Arreglo:** una sola lista en el dominio (`ALL_DOCUMENT_TYPES` en `Document.ts`), usada por el alta y el listado; no compila si le falta un tipo. Prueba nueva `documentTypesList.test.ts` (127 en verde).
+- **Git:** develop `c9ff77b`, staging `03e6a3e`, main `40ecc1f` (PR #315, `[skip ci]`).
+- **Despliegue:** solo `documents`, 11:07:41–11:07:57 UTC (16 s), `nginx -s reload`. 20 servicios sanos, 0 respuestas 5xx en los 3 minutos siguientes.
+- **Comprobado desde fuera:** `?type=data_protection_notice` pasa la validación (401 sin sesión) y un tipo inventado sigue dando 400. Sin probar con sesión desde el panel.
+- El panel pone frase a los códigos `documents/*` por su lado (sesión del panel), sin depender de este arreglo.
